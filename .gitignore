@@ -1,0 +1,11 @@
+node_modules
+dist
+.grok
+.vercel
+.tanstack
+artifacts
+screenshots
+.env
+.env.*
+AGENTS.md
+.DS_Store
