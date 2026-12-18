@@ -49,8 +49,8 @@
   --color-accent-foreground: var(--theme-accent-foreground);
   --color-on-photo: var(--paper);
   --color-on-photo-ink: var(--ink);
-  --font-display: "Fraunces", Georgia, "Iowan Old Style", serif;
-  --font-sans: "Figtree", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Source Serif 4", "Iowan Old Style", Palatino, Georgia, serif;
+  --font-sans: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
   --radius-lg: 1.25rem;

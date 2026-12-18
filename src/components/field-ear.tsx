@@ -15,18 +15,56 @@ type Fix = {
   admin?: string
 }
 
-type Best = { known: number; of: number }
-
-const BEST_KEY = "field-ear-best"
-const THEME_KEY = "field-ear-theme"
+const THEME_KEY = "birding-ear-theme"
+const LISTEN_KEY = "birding-ear-listen"
 
 type ThemeName = "dark" | "light"
+type Rate = 0.75 | 1 | 1.25
+type ListenSettings = {
+  autoplay: boolean
+  loop: boolean
+  rate: Rate
+  scientific: boolean
+}
+
+const defaultListen: ListenSettings = {
+  autoplay: false,
+  loop: false,
+  rate: 1,
+  scientific: true,
+}
 
 function readTheme(): ThemeName {
   try {
-    return localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark"
+    const value = localStorage.getItem(THEME_KEY) ?? localStorage.getItem("field-ear-theme")
+    return value === "light" ? "light" : "dark"
   } catch {
     return "dark"
+  }
+}
+
+function readListen(): ListenSettings {
+  try {
+    const raw = localStorage.getItem(LISTEN_KEY)
+    if (!raw) return defaultListen
+    const parsed = JSON.parse(raw) as Partial<ListenSettings>
+    const rate: Rate = parsed.rate === 0.75 || parsed.rate === 1.25 ? parsed.rate : 1
+    return {
+      autoplay: parsed.autoplay === true,
+      loop: parsed.loop === true,
+      rate,
+      scientific: parsed.scientific !== false,
+    }
+  } catch {
+    return defaultListen
+  }
+}
+
+function writeListen(next: ListenSettings) {
+  try {
+    localStorage.setItem(LISTEN_KEY, JSON.stringify(next))
+  } catch {
+    /* storage may be blocked */
   }
 }
 
@@ -61,8 +99,16 @@ function peaksFrom(buffer: AudioBuffer): number[] {
   return out.map((value) => value / max)
 }
 
-function useClip(url: string) {
+function useClip(url: string, rate: number, loop: boolean, autoplay: boolean, playToken: number) {
   const audioRef = useRef<HTMLAudioElement | null>(null)
+  const prefs = useRef({ rate, loop, autoplay })
+  prefs.current = { rate, loop, autoplay }
+  const tokenRef = useRef(playToken)
+  const playBecauseSwitch = useRef(false)
+  if (tokenRef.current !== playToken) {
+    tokenRef.current = playToken
+    playBecauseSwitch.current = true
+  }
   const [playing, setPlaying] = useState(false)
   const [failed, setFailed] = useState(false)
   const [peaks, setPeaks] = useState<number[]>([])
@@ -74,6 +120,8 @@ function useClip(url: string) {
     const audio = new Audio()
     audio.crossOrigin = "anonymous"
     audio.preload = "auto"
+    audio.loop = prefs.current.loop
+    audio.playbackRate = prefs.current.rate
     audio.src = url
     audioRef.current = audio
     let cancelled = false
@@ -113,6 +161,11 @@ function useClip(url: string) {
         .catch(() => {})
     }
 
+    if (prefs.current.autoplay || playBecauseSwitch.current) {
+      playBecauseSwitch.current = false
+      void audio.play().catch(() => {})
+    }
+
     return () => {
       cancelled = true
       audio.pause()
@@ -122,6 +175,13 @@ function useClip(url: string) {
       if (audioContext) void audioContext.close()
     }
   }, [url])
+
+  useEffect(() => {
+    const audio = audioRef.current
+    if (!audio) return
+    audio.loop = loop
+    audio.playbackRate = rate
+  }, [loop, rate])
 
   const toggle = useCallback(() => {
     const audio = audioRef.current
@@ -141,27 +201,42 @@ function Flashcard({
   bird,
   index,
   total,
-  known,
   place,
   onPlace,
   onSettings,
-  onMark,
+  autoplay,
+  loop,
+  rate,
+  scientific,
+  kind,
+  onKind,
+  playToken,
   onNext,
   onPrev,
 }: {
   bird: Species
   index: number
   total: number
-  known: boolean | undefined
   place: string
   onPlace: () => void
   onSettings: () => void
-  onMark: (known: boolean) => void
+  autoplay: boolean
+  loop: boolean
+  rate: number
+  scientific: boolean
+  kind: "song" | "call"
+  onKind: (kind: "song" | "call") => void
+  playToken: number
   onNext: () => void
   onPrev: () => void
 }) {
   const [stage, setStage] = useState<Stage>("sound")
-  const clip = useClip(bird.audioUrl)
+  const hasCall = Boolean(bird.callUrl && bird.callUrl !== bird.audioUrl)
+  const hearing = kind === "call" && hasCall ? "call" : "song"
+  const clipUrl = hearing === "call" ? bird.callUrl! : bird.audioUrl
+  const clipCredit = hearing === "call" ? bird.callCredit || bird.audioCredit : bird.audioCredit
+  const clipPage = hearing === "call" ? bird.callPage || bird.audioPage : bird.audioPage
+  const clip = useClip(clipUrl, rate, loop, autoplay, playToken)
   const flipped = stage !== "sound"
   const last = index === total - 1
 
@@ -187,20 +262,23 @@ function Flashcard({
 
   return (
     <div className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col gap-2">
-      <div className="flex shrink-0 items-baseline justify-between gap-3">
-        <div className="flex min-w-0 items-baseline gap-3">
-          <button type="button" onClick={onPlace} className="min-h-9 truncate text-sm font-medium">
+      <header className="flex shrink-0 items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs text-muted">Birding Ear</p>
+          <button type="button" onClick={onPlace} className="mt-0.5 block max-w-full truncate text-left text-sm font-medium">
             {place}
           </button>
+        </div>
+        <div className="flex shrink-0 items-center gap-4">
           <p className="text-sm tabular-nums text-muted">
             {index + 1}
             <span className="text-subtle"> / {total}</span>
           </p>
+          <button type="button" onClick={onSettings} className="min-h-9 text-sm text-muted">
+            Settings
+          </button>
         </div>
-        <button type="button" onClick={onSettings} className="min-h-9 shrink-0 text-sm text-muted">
-          Settings
-        </button>
-      </div>
+      </header>
 
       <div className="ear-scene">
         <div className="ear-card" data-flipped={flipped ? "true" : "false"}>
@@ -211,8 +289,8 @@ function Flashcard({
                 <button
                   type="button"
                   onClick={clip.toggle}
-                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-foreground text-background"
-                  aria-label={clip.playing ? "Pause" : "Play the song"}
+                  className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-foreground text-background"
+                  aria-label={clip.playing ? "Pause" : hearing === "call" ? "Play the call" : "Play the song"}
                   aria-pressed={clip.playing}
                 >
                   {clip.playing ? <Pause size={20} /> : <Play size={20} className="translate-x-0.5" />}
@@ -221,6 +299,25 @@ function Flashcard({
                   {clip.label}
                   {clip.duration > 0 ? ` / ${formatClock(clip.duration)}` : ""}
                 </p>
+                <div className="flex gap-4" role="group" aria-label="Song or call">
+                  <button
+                    type="button"
+                    onClick={() => onKind("song")}
+                    aria-pressed={hearing === "song"}
+                    className={`min-h-9 text-sm ${hearing === "song" ? "font-medium" : "text-muted"}`}
+                  >
+                    Song
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onKind("call")}
+                    aria-pressed={hearing === "call"}
+                    disabled={!hasCall}
+                    className={`min-h-9 text-sm ${hearing === "call" ? "font-medium" : "text-muted"} disabled:opacity-30`}
+                  >
+                    Call
+                  </button>
+                </div>
                 {clip.failed ? (
                   <p className="text-center text-xs text-muted">This recording didn’t load. You can still flip.</p>
                 ) : null}
@@ -230,7 +327,7 @@ function Flashcard({
                 onClick={() => setStage("picture")}
                 className="min-h-10 w-full shrink-0 rounded-full bg-foreground text-sm font-medium text-background"
               >
-                Flip the card
+                Show the bird
               </button>
             </div>
           </div>
@@ -264,7 +361,7 @@ function Flashcard({
                     onClick={() => setStage("name")}
                     className="min-h-10 w-full rounded-full bg-foreground text-sm font-medium text-background"
                   >
-                    Show the name
+                    Name
                   </button>
                 </div>
               ) : null}
@@ -276,7 +373,9 @@ function Flashcard({
                 {stage === "name" ? (
                   <div>
                     <h2 className="font-display text-3xl leading-none font-medium tracking-tight">{bird.common}</h2>
-                    <p className="mt-1 text-xs text-muted italic">{bird.scientific}</p>
+                    {scientific ? (
+                      <p className="mt-1 font-display text-sm text-muted italic">{bird.scientific}</p>
+                    ) : null}
                   </div>
                 ) : null}
               </div>
@@ -285,29 +384,7 @@ function Flashcard({
         </div>
       </div>
       <div className="flex shrink-0 flex-col gap-2">
-        {stage === "name" ? (
-          <>
-            <p className="text-sm text-muted">{bird.note}</p>
-            <div className="flex gap-4">
-              <button
-                type="button"
-                onClick={() => onMark(true)}
-                aria-pressed={known === true}
-                className={`min-h-9 text-sm font-medium ${known === true ? "text-foreground" : "text-muted"}`}
-              >
-                Knew it
-              </button>
-              <button
-                type="button"
-                onClick={() => onMark(false)}
-                aria-pressed={known === false}
-                className={`min-h-9 text-sm font-medium ${known === false ? "text-foreground" : "text-muted"}`}
-              >
-                Not yet
-              </button>
-            </div>
-          </>
-        ) : null}
+        {stage === "name" ? <p className="text-sm text-muted">{bird.note}</p> : null}
         <div className="flex items-center justify-between gap-3">
           <button
             type="button"
@@ -331,8 +408,8 @@ function Flashcard({
               {bird.imageCredit}
             </a>
             {" · "}
-            <a href={bird.audioPage} target="_blank" rel="noreferrer">
-              {bird.audioCredit}
+            <a href={clipPage} target="_blank" rel="noreferrer">
+              {clipCredit}
             </a>
           </p>
         ) : null}
@@ -447,11 +524,15 @@ function PlacePicker({
 
 function SettingsSheet({
   theme,
+  listen,
   onTheme,
+  onListen,
   onClose,
 }: {
   theme: ThemeName
+  listen: ListenSettings
   onTheme: (next: ThemeName) => void
+  onListen: (patch: Partial<ListenSettings>) => void
   onClose: () => void
 }) {
   useEffect(() => {
@@ -462,16 +543,18 @@ function SettingsSheet({
     return () => window.removeEventListener("keydown", onKey)
   }, [onClose])
 
+  const choice = (on: boolean) => `min-h-11 text-sm ${on ? "font-medium" : "text-muted"}`
+
   return (
     <div
-      className="fixed inset-0 z-30 flex items-end justify-center bg-black/50 sm:items-center"
+      className="fixed inset-0 z-40 flex items-end justify-center bg-black/50 sm:items-center"
       role="dialog"
       aria-modal="true"
       aria-label="Settings"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-t-3xl bg-background px-4 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-3xl"
+        className="flex max-h-[88dvh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-background px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:rounded-3xl"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-center justify-between">
@@ -480,24 +563,67 @@ function SettingsSheet({
             Close
           </button>
         </div>
-        <p className="mt-8 text-sm text-muted">Theme</p>
-        <div className="mt-2 flex gap-6">
-          <button
-            type="button"
-            onClick={() => onTheme("dark")}
-            aria-pressed={theme === "dark"}
-            className={`min-h-11 text-sm ${theme === "dark" ? "font-medium" : "text-muted"}`}
-          >
-            Dark
-          </button>
-          <button
-            type="button"
-            onClick={() => onTheme("light")}
-            aria-pressed={theme === "light"}
-            className={`min-h-11 text-sm ${theme === "light" ? "font-medium" : "text-muted"}`}
-          >
-            Light
-          </button>
+        <div className="mt-4 min-h-0 overflow-y-auto">
+          <div className="flex min-h-12 items-center justify-between gap-4 border-t border-line">
+            <span className="text-sm">Theme</span>
+            <div className="flex gap-4">
+              <button type="button" onClick={() => onTheme("dark")} aria-pressed={theme === "dark"} className={choice(theme === "dark")}>
+                Dark
+              </button>
+              <button type="button" onClick={() => onTheme("light")} aria-pressed={theme === "light"} className={choice(theme === "light")}>
+                Light
+              </button>
+            </div>
+          </div>
+          <div className="flex min-h-12 items-center justify-between gap-4 border-t border-line">
+            <span className="text-sm">Autoplay</span>
+            <button
+              type="button"
+              onClick={() => onListen({ autoplay: !listen.autoplay })}
+              aria-pressed={listen.autoplay}
+              className={choice(listen.autoplay)}
+            >
+              {listen.autoplay ? "On" : "Off"}
+            </button>
+          </div>
+          <div className="flex min-h-12 items-center justify-between gap-4 border-t border-line">
+            <span className="text-sm">Repeat song</span>
+            <button
+              type="button"
+              onClick={() => onListen({ loop: !listen.loop })}
+              aria-pressed={listen.loop}
+              className={choice(listen.loop)}
+            >
+              {listen.loop ? "On" : "Off"}
+            </button>
+          </div>
+          <div className="flex min-h-12 items-center justify-between gap-4 border-t border-line">
+            <span className="text-sm">Speed</span>
+            <div className="flex gap-4">
+              {([0.75, 1, 1.25] as const).map((rate) => (
+                <button
+                  key={rate}
+                  type="button"
+                  onClick={() => onListen({ rate })}
+                  aria-pressed={listen.rate === rate}
+                  className={choice(listen.rate === rate)}
+                >
+                  {rate === 1 ? "1×" : `${rate}×`}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="flex min-h-12 items-center justify-between gap-4 border-t border-line">
+            <span className="text-sm">Scientific name</span>
+            <button
+              type="button"
+              onClick={() => onListen({ scientific: !listen.scientific })}
+              aria-pressed={listen.scientific}
+              className={choice(listen.scientific)}
+            >
+              {listen.scientific ? "On" : "Off"}
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -515,11 +641,11 @@ export function FieldEar() {
   const [picking, setPicking] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [theme, setTheme] = useState<ThemeName>("dark")
+  const [listen, setListen] = useState<ListenSettings>(defaultListen)
   const [order, setOrder] = useState<string[]>([])
   const [index, setIndex] = useState(0)
-  const [marks, setMarks] = useState<Record<string, boolean>>({})
-  const marksRef = useRef<Record<string, boolean>>({})
-  const [best, setBest] = useState<Best | null>(null)
+  const [kind, setKind] = useState<"song" | "call">("song")
+  const [playToken, setPlayToken] = useState(0)
 
   const matched = useMemo(() => (fix ? matchRegion(fix.lat, fix.lon, regions) : null), [fix])
   const region = useMemo(() => {
@@ -608,6 +734,7 @@ export function FieldEar() {
     const saved = readTheme()
     setTheme(saved)
     applyTheme(saved)
+    setListen(readListen())
   }, [])
 
   const chooseTheme = (next: ThemeName) => {
@@ -615,16 +742,13 @@ export function FieldEar() {
     applyTheme(next)
   }
 
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(BEST_KEY)
-      if (!raw) return
-      const parsed = JSON.parse(raw) as Best
-      if (typeof parsed.known === "number" && typeof parsed.of === "number") setBest(parsed)
-    } catch {
-      /* ignore broken local storage */
-    }
-  }, [])
+  const updateListen = (patch: Partial<ListenSettings>) => {
+    setListen((current) => {
+      const next = { ...current, ...patch }
+      writeListen(next)
+      return next
+    })
+  }
 
   useEffect(() => {
     if (!region) {
@@ -634,17 +758,14 @@ export function FieldEar() {
     const ids = region.birds.filter((id) => species[id])
     setOrder(shuffle(ids))
     setIndex(0)
-    setMarks({})
-    marksRef.current = {}
   }, [region])
 
   const deck = order.map((id) => species[id]).filter((bird): bird is Species => Boolean(bird))
   const bird = deck[index]
-  const knownCount = Object.values(marks).filter(Boolean).length
 
   useEffect(() => {
     if (!wantHere || !matched) return
-    if (index !== 0 || Object.keys(marksRef.current).length > 0) return
+    if (index !== 0) return
     setOverrideId(null)
   }, [wantHere, matched, index])
 
@@ -656,21 +777,6 @@ export function FieldEar() {
   }
 
   const finishDeck = () => {
-    const finalMarks = marksRef.current
-    const rated = Object.keys(finalMarks).length
-    const known = Object.values(finalMarks).filter(Boolean).length
-    if (rated > 0) {
-      const next = { known, of: deck.length }
-      const better = !best || known / deck.length > best.known / Math.max(1, best.of)
-      if (better) {
-        setBest(next)
-        try {
-          localStorage.setItem(BEST_KEY, JSON.stringify(next))
-        } catch {
-          /* storage may be blocked */
-        }
-      }
-    }
     setPhase("done")
   }
 
@@ -679,8 +785,6 @@ export function FieldEar() {
     const ids = region.birds.filter((id) => species[id])
     setOrder(shuffle(ids))
     setIndex(0)
-    setMarks({})
-    marksRef.current = {}
     if (enterDeck) setPhase("deck")
   }
 
@@ -693,14 +797,18 @@ export function FieldEar() {
             bird={bird}
             index={index}
             total={deck.length}
-            known={marks[bird.id]}
             place={region.name}
             onPlace={() => setPicking(true)}
             onSettings={() => setSettingsOpen(true)}
-            onMark={(known) => {
-              setMarks((current) => {
-                const next = { ...current, [bird.id]: known }
-                marksRef.current = next
+            autoplay={listen.autoplay}
+            loop={listen.loop}
+            rate={listen.rate}
+            scientific={listen.scientific}
+            kind={kind}
+            playToken={playToken}
+            onKind={(next) => {
+              setKind((current) => {
+                if (current !== next) setPlayToken((token) => token + 1)
                 return next
               })
             }}
@@ -715,38 +823,28 @@ export function FieldEar() {
         {phase === "done" && region ? (
           <div className="flex min-h-0 flex-1 flex-col gap-4">
             <div className="shrink-0">
-              <p className="text-xs text-muted">{region.name}</p>
+              <p className="text-xs text-muted">Birding Ear · {region.name}</p>
               <h2 className="mt-1 font-display text-3xl leading-none font-medium tracking-tight">Done</h2>
-              <p className="mt-2 text-sm text-muted">
-                {Object.keys(marks).length === 0
-                  ? `${deck.length} birds.`
-                  : `${knownCount} of ${deck.length} known.`}
-                {best ? ` Best ${best.known} of ${best.of}.` : ""}
-              </p>
+              <p className="mt-2 text-sm text-muted">{deck.length} birds.</p>
               <button type="button" onClick={() => setSettingsOpen(true)} className="mt-3 min-h-9 text-sm text-muted">
                 Settings
               </button>
             </div>
             <ul className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-              {deck.map((item, itemIndex) => {
-                const mark = marks[item.id]
-                const label = mark === true ? "Knew it" : mark === false ? "Not yet" : ""
-                return (
-                  <li key={item.id} className="border-t border-line">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIndex(itemIndex)
-                        setPhase("deck")
-                      }}
-                      className="flex min-h-11 w-full items-center justify-between text-left"
-                    >
-                      <span className="text-sm">{item.common}</span>
-                      <span className="text-xs text-muted">{label}</span>
-                    </button>
-                  </li>
-                )
-              })}
+              {deck.map((item, itemIndex) => (
+                <li key={item.id} className="border-t border-line">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIndex(itemIndex)
+                      setPhase("deck")
+                    }}
+                    className="flex min-h-11 w-full items-center text-left text-sm"
+                  >
+                    {item.common}
+                  </button>
+                </li>
+              ))}
             </ul>
             <button
               type="button"
@@ -761,41 +859,57 @@ export function FieldEar() {
       </div>
 
       {!placed ? (
-        <div className="fixed inset-0 z-20 flex items-end bg-background/55 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] backdrop-blur-[2px]">
-          <div className="mx-auto w-full max-w-md">
-            <p className="text-xs tracking-wide text-muted">Field Ear</p>
-            <h1 className="mt-2 font-display text-4xl leading-none font-medium tracking-tight">Where are you?</h1>
-            <div className="mt-6 flex flex-col gap-2">
-              <button
-                type="button"
-                onClick={useHere}
-                className="min-h-12 w-full rounded-full bg-foreground text-sm font-medium text-background"
-              >
-                {fix?.city ? `This location · ${fix.city}` : "This location"}
-              </button>
-              {fix?.city && !miss ? <p className="text-center text-xs text-muted">{fix.city}</p> : null}
-              {miss ? <p className="text-center text-xs text-muted">Nothing listed nearby.</p> : null}
-              <button
-                type="button"
-                onClick={() => setPicking(true)}
-                className="min-h-12 w-full rounded-full text-sm font-medium text-foreground"
-              >
-                Another region
-              </button>
-              <button
-                type="button"
-                onClick={() => setSettingsOpen(true)}
-                className="min-h-11 text-sm text-muted"
-              >
-                Settings
-              </button>
+        <div className="fixed inset-0 z-20 flex flex-col overflow-hidden bg-background/80 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-[2px]">
+          <div className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col">
+            <div className="flex min-h-0 flex-1 items-end justify-center pb-4">
+              <img
+                src="/sketch-flicker.jpg"
+                alt="Ink sketch of a Northern Flicker"
+                className="max-h-full max-w-full rounded-2xl object-contain"
+              />
+            </div>
+            <div className="shrink-0">
+              <p className="text-xs text-muted">Birding Ear</p>
+              <h1 className="mt-1 font-display text-3xl leading-tight font-medium tracking-tight">
+                Where are you listening?
+              </h1>
+              <div className="mt-4 flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={useHere}
+                  className="min-h-12 w-full rounded-full bg-foreground text-sm font-medium text-background"
+                >
+                  {fix?.city ? `This location · ${fix.city}` : "This location"}
+                </button>
+                {miss ? <p className="text-center text-xs text-muted">Nothing listed nearby.</p> : null}
+                <button
+                  type="button"
+                  onClick={() => setPicking(true)}
+                  className="min-h-12 w-full rounded-full text-sm font-medium text-foreground"
+                >
+                  Another region
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSettingsOpen(true)}
+                  className="min-h-11 text-sm text-muted"
+                >
+                  Settings
+                </button>
+              </div>
             </div>
           </div>
         </div>
       ) : null}
 
       {settingsOpen ? (
-        <SettingsSheet theme={theme} onTheme={chooseTheme} onClose={() => setSettingsOpen(false)} />
+        <SettingsSheet
+          theme={theme}
+          listen={listen}
+          onTheme={chooseTheme}
+          onListen={updateListen}
+          onClose={() => setSettingsOpen(false)}
+        />
       ) : null}
 
       {picking ? (

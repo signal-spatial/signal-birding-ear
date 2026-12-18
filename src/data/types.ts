@@ -7,6 +7,10 @@ export type Species = {
   audioPage: string
   audioCredit: string
   audioLicense: string
+  callUrl?: string
+  callPage?: string
+  callCredit?: string
+  callLicense?: string
   imageUrl: string
   imagePage: string
   imageCredit: string
