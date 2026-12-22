@@ -153,34 +153,23 @@
 }
 
 .ear-name-sheet {
-  max-height: 52%;
-  overflow: auto;
   color: var(--color-foreground);
-  background: linear-gradient(to top, var(--color-background) 72%, transparent);
-  transform: translateY(105%);
-  transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.ear-name-sheet:not([data-open="true"]) {
-  pointer-events: none;
-}
-
-.ear-name-sheet[data-open="true"] {
-  transform: translateY(0);
-  animation: ear-sheet-in 250ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: ear-sheet-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes ear-sheet-in {
   from {
-    transform: translateY(105%);
+    opacity: 0;
+    transform: translateY(8px);
   }
   to {
+    opacity: 1;
     transform: translateY(0);
   }
 }
 
 .ear-photo {
-  object-position: center 32%;
+  object-position: center;
 }
 
 @media (prefers-reduced-motion: reduce) {

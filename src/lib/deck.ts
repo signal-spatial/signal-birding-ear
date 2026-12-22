@@ -11,6 +11,17 @@ export function shuffle<T>(items: readonly T[]): T[] {
   return out
 }
 
+export function shuffleDeck<T>(items: readonly T[], avoidFirst?: T): T[] {
+  const out = shuffle(items)
+  if (out.length > 1 && avoidFirst !== undefined && out[0] === avoidFirst) {
+    const swapIndex = 1 + Math.floor(Math.random() * (out.length - 1))
+    const first = out[0] as T
+    out[0] = out[swapIndex] as T
+    out[swapIndex] = first
+  }
+  return out
+}
+
 export function matchRegion(
   lat: number,
   lon: number,

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { Pause, Play, RotateCcw } from "lucide-react"
+import { Pause, Play, RotateCcw, Shuffle } from "lucide-react"
 import { regions, species } from "@/data/catalog"
 import type { Region, Species } from "@/data/types"
-import { formatClock, matchRegion, shuffle } from "@/lib/deck"
+import { formatClock, matchRegion, shuffle, shuffleDeck } from "@/lib/deck"
 import { Waveform } from "@/components/waveform"
 
 type Phase = "deck" | "done"
@@ -213,6 +213,7 @@ function Flashcard({
   playToken,
   onNext,
   onPrev,
+  onShuffle,
 }: {
   bird: Species
   index: number
@@ -229,6 +230,7 @@ function Flashcard({
   playToken: number
   onNext: () => void
   onPrev: () => void
+  onShuffle: () => void
 }) {
   const [stage, setStage] = useState<Stage>("sound")
   const hasCall = Boolean(bird.callUrl && bird.callUrl !== bird.audioUrl)
@@ -333,52 +335,47 @@ function Flashcard({
           </div>
 
           <div className="ear-face ear-face-back" inert={!flipped} aria-hidden={!flipped}>
-            <div className="ear-face-inner">
-              <img
-                src={bird.imageUrl}
-                alt={stage === "name" ? bird.common : ""}
-                className="ear-photo absolute inset-0 h-full w-full object-cover"
-              />
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/45 to-transparent" />
-              <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3">
-                <button type="button" onClick={() => setStage("sound")} className="min-h-9 text-sm font-medium text-on-photo">
+            <div className="ear-face-inner flex flex-col px-4 py-3">
+              <div className="flex shrink-0 items-center justify-between">
+                <button type="button" onClick={() => setStage("sound")} className="min-h-9 text-sm font-medium">
                   Sound
                 </button>
                 <button
                   type="button"
                   onClick={clip.toggle}
-                  className="grid h-9 w-9 place-items-center rounded-full bg-on-photo text-on-photo-ink"
+                  className="grid h-9 w-9 place-items-center rounded-full bg-foreground text-background"
                   aria-label={clip.playing ? "Pause" : "Play"}
                 >
                   {clip.playing ? <Pause size={16} /> : <Play size={16} className="translate-x-px" />}
                 </button>
               </div>
 
+              <div className="flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden py-2">
+                <img
+                  src={bird.imageUrl}
+                  alt={stage === "name" ? bird.common : ""}
+                  className="ear-photo h-auto max-h-full w-auto max-w-full min-h-0 min-w-0 rounded-xl object-contain"
+                />
+              </div>
+
               {stage === "picture" ? (
-                <div className="absolute inset-x-0 bottom-0 p-3">
-                  <button
-                    type="button"
-                    onClick={() => setStage("name")}
-                    className="min-h-10 w-full rounded-full bg-foreground text-sm font-medium text-background"
-                  >
-                    Name
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setStage("name")}
+                  className="min-h-10 w-full shrink-0 rounded-full bg-foreground text-sm font-medium text-background"
+                >
+                  Name
+                </button>
               ) : null}
 
-              <div
-                className="ear-name-sheet absolute inset-x-0 bottom-0 px-4 pt-8 pb-4"
-                data-open={stage === "name" ? "true" : "false"}
-              >
-                {stage === "name" ? (
-                  <div>
-                    <h2 className="font-display text-3xl leading-none font-medium tracking-tight">{bird.common}</h2>
-                    {scientific ? (
-                      <p className="mt-1 font-display text-sm text-muted italic">{bird.scientific}</p>
-                    ) : null}
-                  </div>
-                ) : null}
-              </div>
+              {stage === "name" ? (
+                <div className="ear-name-sheet shrink-0 pt-1">
+                  <h2 className="font-display text-3xl leading-none font-medium tracking-tight">{bird.common}</h2>
+                  {scientific ? (
+                    <p className="mt-1 font-display text-sm text-muted italic">{bird.scientific}</p>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
           </div>
         </div>
@@ -393,6 +390,15 @@ function Flashcard({
             className="min-h-10 text-sm text-muted disabled:opacity-30"
           >
             Previous
+          </button>
+          <button
+            type="button"
+            onClick={onShuffle}
+            disabled={total <= 1}
+            className="inline-flex min-h-10 items-center gap-1.5 text-sm text-muted disabled:opacity-30"
+          >
+            <Shuffle size={15} aria-hidden="true" />
+            Shuffle
           </button>
           <button
             type="button"
@@ -646,6 +652,7 @@ export function FieldEar() {
   const [index, setIndex] = useState(0)
   const [kind, setKind] = useState<"song" | "call">("song")
   const [playToken, setPlayToken] = useState(0)
+  const [shuffleCount, setShuffleCount] = useState(0)
 
   const matched = useMemo(() => (fix ? matchRegion(fix.lat, fix.lon, regions) : null), [fix])
   const region = useMemo(() => {
@@ -783,8 +790,9 @@ export function FieldEar() {
   const rebuild = (enterDeck: boolean) => {
     if (!region) return
     const ids = region.birds.filter((id) => species[id])
-    setOrder(shuffle(ids))
+    setOrder(shuffleDeck(ids, bird?.id))
     setIndex(0)
+    setShuffleCount((count) => count + 1)
     if (enterDeck) setPhase("deck")
   }
 
@@ -793,7 +801,7 @@ export function FieldEar() {
       <div className={`mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col ${placed ? "" : "pointer-events-none"}`}>
         {phase === "deck" && bird && region ? (
           <Flashcard
-            key={`${bird.id}-${index}`}
+            key={`${shuffleCount}-${bird.id}-${index}`}
             bird={bird}
             index={index}
             total={deck.length}
@@ -813,6 +821,7 @@ export function FieldEar() {
               })
             }}
             onPrev={() => setIndex((current) => Math.max(0, current - 1))}
+            onShuffle={() => rebuild(true)}
             onNext={() => {
               if (index + 1 >= deck.length) finishDeck()
               else setIndex((current) => current + 1)
@@ -861,11 +870,11 @@ export function FieldEar() {
       {!placed ? (
         <div className="fixed inset-0 z-20 flex flex-col overflow-hidden bg-background/80 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-[2px]">
           <div className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col">
-            <div className="flex min-h-0 flex-1 items-end justify-center pb-4">
+            <div className="flex min-h-0 min-w-0 flex-1 items-end justify-center pb-4">
               <img
                 src="/sketch-flicker.jpg"
                 alt="Ink sketch of a Northern Flicker"
-                className="max-h-full max-w-full rounded-2xl object-contain"
+                className="h-auto max-h-full w-auto max-w-full min-h-0 min-w-0 rounded-2xl object-contain"
               />
             </div>
             <div className="shrink-0">
