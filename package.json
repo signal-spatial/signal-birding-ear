@@ -1,5 +1,12 @@
 {
-  "name": "app-builder-workspace",
+  "name": "signal-birding-ear",
+  "description": "Listening test of bird songs and calls. A new order each visit, for the place you're in.",
+  "license": "MIT",
+  "homepage": "https://birding-ear.signalspatial.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/signal-spatial/signal-birding-ear.git"
+  },
   "private": true,
   "sideEffects": false,
   "type": "module",
