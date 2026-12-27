@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { Pause, Play, RotateCcw, Shuffle } from "lucide-react"
 import { regions, species } from "@/data/catalog"
 import type { Region, Species } from "@/data/types"
 import { formatClock, matchRegion, shuffle, shuffleDeck } from "@/lib/deck"
+import { readPlace, writePlace } from "@/lib/place"
 import { Waveform } from "@/components/waveform"
 
 type Phase = "deck" | "done"
@@ -639,11 +640,14 @@ function SettingsSheet({
 export function FieldEar() {
   const [phase, setPhase] = useState<Phase>("deck")
   const [fix, setFix] = useState<Fix | null>(null)
-  const [locating, setLocating] = useState(true)
-  const [overrideId, setOverrideId] = useState<string | null>("southeast")
+  const [networkDone, setNetworkDone] = useState(false)
+  const [locating, setLocating] = useState(false)
+  const [overrideId, setOverrideId] = useState<string | null>(null)
   const [placed, setPlaced] = useState(false)
-  const [wantHere, setWantHere] = useState(false)
-  const [miss, setMiss] = useState(false)
+  const [miss, setMiss] = useState<string | null>(null)
+  const [ready, setReady] = useState(false)
+  const [restoringHere, setRestoringHere] = useState(false)
+  const introRef = useRef<HTMLDivElement>(null)
   const [picking, setPicking] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [theme, setTheme] = useState<ThemeName>("dark")
@@ -657,84 +661,64 @@ export function FieldEar() {
   const matched = useMemo(() => (fix ? matchRegion(fix.lat, fix.lon, regions) : null), [fix])
   const region = useMemo(() => {
     if (overrideId) return regions.find((item) => item.id === overrideId) ?? null
-    return matched ?? regions.find((item) => item.id === "southeast") ?? null
+    return matched
   }, [matched, overrideId])
+
+  const networkFix = useRef<Promise<Fix | null> | null>(null)
+
+  const lookupNetwork = () => {
+    if (!networkFix.current) {
+      networkFix.current = fetch("https://get.geojs.io/v1/ip/geo.json", {
+        signal: typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(6000) : undefined,
+      })
+        .then(async (response) => {
+          if (!response.ok) return null
+          const data = (await response.json()) as {
+            latitude?: string
+            longitude?: string
+            city?: string
+            region?: string
+          }
+          const lat = Number(data.latitude)
+          const lon = Number(data.longitude)
+          if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null
+          return {
+            lat,
+            lon,
+            source: "network" as const,
+            city: data.city || undefined,
+            admin: data.region || undefined,
+          }
+        })
+        .catch(() => null)
+    }
+    return networkFix.current
+  }
 
   useEffect(() => {
     let cancelled = false
-    let deviceWon = false
-
-    const networkPromise: Promise<Fix | null> = fetch("https://get.geojs.io/v1/ip/geo.json", {
-      signal: typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(6000) : undefined,
-    })
-      .then(async (response) => {
-        if (!response.ok) return null
-        const data = (await response.json()) as {
-          latitude?: string
-          longitude?: string
-          city?: string
-          region?: string
-        }
-        const lat = Number(data.latitude)
-        const lon = Number(data.longitude)
-        if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null
-        return {
-          lat,
-          lon,
-          source: "network" as const,
-          city: data.city || undefined,
-          admin: data.region || undefined,
-        }
-      })
-      .catch(() => null)
-
-    const apply = (next: Fix) => {
+    void lookupNetwork().then((next) => {
       if (cancelled) return
-      setFix(next)
-      setLocating(false)
-    }
-
-    const watchdog = window.setTimeout(() => {
-      if (cancelled || deviceWon) return
-      void networkPromise.then((next) => {
-        if (deviceWon || cancelled) return
-        if (next) apply(next)
-        else setLocating(false)
-      })
-    }, 8000)
-
-    void networkPromise.then((next) => {
-      if (cancelled || deviceWon) return
-      if (next) apply(next)
-      else if (!navigator.geolocation) setLocating(false)
+      if (next) setFix((current) => current ?? next)
+      setNetworkDone(true)
     })
-
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          deviceWon = true
-          window.clearTimeout(watchdog)
-          apply({
-            lat: position.coords.latitude,
-            lon: position.coords.longitude,
-            source: "device",
-          })
-        },
-        () => {
-          window.clearTimeout(watchdog)
-          void networkPromise.then((next) => {
-            if (next) apply(next)
-            else if (!cancelled) setLocating(false)
-          })
-        },
-        { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 },
-      )
-    }
-
     return () => {
       cancelled = true
-      window.clearTimeout(watchdog)
     }
+  }, [])
+
+  useLayoutEffect(() => {
+    const saved = readPlace()
+    if (saved?.mode === "region" && regions.some((item) => item.id === saved.regionId)) {
+      setOverrideId(saved.regionId)
+      setPlaced(true)
+      delete document.documentElement.dataset.resume
+    } else if (saved?.mode === "here") {
+      setRestoringHere(true)
+    } else {
+      delete document.documentElement.dataset.resume
+    }
+    setReady(true)
   }, [])
 
   useEffect(() => {
@@ -771,16 +755,86 @@ export function FieldEar() {
   const bird = deck[index]
 
   useEffect(() => {
-    if (!wantHere || !matched) return
-    if (index !== 0) return
-    setOverrideId(null)
-  }, [wantHere, matched, index])
+    if (!ready || !restoringHere || placed) return
+    if (matched) {
+      setOverrideId(null)
+      setPlaced(true)
+      setMiss(null)
+      setRestoringHere(false)
+      writePlace({ mode: "here" })
+      delete document.documentElement.dataset.resume
+      return
+    }
+    if (!networkDone) return
+    setRestoringHere(false)
+    setMiss(fix ? "Nothing listed nearby." : "Location is unavailable. Choose a region.")
+    delete document.documentElement.dataset.resume
+  }, [ready, restoringHere, matched, placed, networkDone, fix])
 
-  const useHere = () => {
-    setMiss(false)
-    setWantHere(true)
-    if (matched) setOverrideId(null)
-    setPlaced(true)
+  useEffect(() => {
+    if (!ready || placed || picking || settingsOpen) return
+    const root = introRef.current
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Tab" || !root) return
+      const nodes = [...root.querySelectorAll<HTMLElement>("button:not(:disabled)")]
+      if (nodes.length === 0) return
+      const first = nodes[0]
+      const last = nodes[nodes.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last?.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first?.focus()
+      }
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [ready, placed, picking, settingsOpen])
+
+  const placeHere = (next: Fix | null) => {
+    setLocating(false)
+    if (next) setFix(next)
+    const hit = next ? matchRegion(next.lat, next.lon, regions) : null
+    if (hit) {
+      setOverrideId(null)
+      setPlaced(true)
+      setMiss(null)
+      writePlace({ mode: "here" })
+      delete document.documentElement.dataset.resume
+      return
+    }
+    setPlaced(false)
+    setRestoringHere(false)
+    delete document.documentElement.dataset.resume
+    setMiss(next ? "Nothing listed nearby." : "Location is unavailable. Choose a region.")
+  }
+
+  const chooseHere = () => {
+    setMiss(null)
+    setRestoringHere(false)
+    setLocating(true)
+
+    const fallback = () => {
+      void lookupNetwork().then((next) => placeHere(next ?? fix))
+    }
+
+    if (!navigator.geolocation) {
+      fallback()
+      return
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        placeHere({
+          lat: position.coords.latitude,
+          lon: position.coords.longitude,
+          source: "device",
+        })
+      },
+      fallback,
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 },
+    )
   }
 
   const finishDeck = () => {
@@ -798,8 +852,8 @@ export function FieldEar() {
 
   return (
     <main className="flex h-dvh min-h-0 flex-col overflow-hidden px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-      <div className={`mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col ${placed ? "" : "pointer-events-none"}`}>
-        {phase === "deck" && bird && region ? (
+      <div className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col">
+        {placed && phase === "deck" && bird && region ? (
           <Flashcard
             key={`${shuffleCount}-${bird.id}-${index}`}
             bird={bird}
@@ -829,7 +883,7 @@ export function FieldEar() {
           />
         ) : null}
 
-        {phase === "done" && region ? (
+        {placed && phase === "done" && region ? (
           <div className="flex min-h-0 flex-1 flex-col gap-4">
             <div className="shrink-0">
               <p className="text-xs text-muted">Birding Ear · {region.name}</p>
@@ -868,7 +922,11 @@ export function FieldEar() {
       </div>
 
       {!placed ? (
-        <div className="fixed inset-0 z-20 flex flex-col overflow-hidden bg-background/80 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-[2px]">
+        <div
+          ref={introRef}
+          data-intro=""
+          className="fixed inset-0 z-20 flex flex-col overflow-hidden bg-background px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+        >
           <div className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col">
             <div className="flex min-h-0 min-w-0 flex-1 items-end justify-center pb-4">
               <img
@@ -885,12 +943,17 @@ export function FieldEar() {
               <div className="mt-4 flex flex-col gap-2">
                 <button
                   type="button"
-                  onClick={useHere}
-                  className="min-h-12 w-full rounded-full bg-foreground text-sm font-medium text-background"
+                  onClick={chooseHere}
+                  disabled={locating}
+                  className="min-h-12 w-full rounded-full bg-foreground text-sm font-medium text-background disabled:opacity-60"
                 >
-                  {fix?.city ? `This location · ${fix.city}` : "This location"}
+                  {locating
+                    ? "Finding your location"
+                    : fix?.city
+                      ? `This location · ${fix.city}`
+                      : "This location"}
                 </button>
-                {miss ? <p className="text-center text-xs text-muted">Nothing listed nearby.</p> : null}
+                <p className="min-h-4 text-center text-xs text-muted">{miss ?? "\u00a0"}</p>
                 <button
                   type="button"
                   onClick={() => setPicking(true)}
@@ -927,15 +990,17 @@ export function FieldEar() {
           onClose={() => setPicking(false)}
           onHere={() => {
             setPicking(false)
-            useHere()
+            chooseHere()
           }}
           onPick={(id) => {
             setOverrideId(id)
-            setMiss(false)
-            setWantHere(false)
+            setMiss(null)
+            setRestoringHere(false)
             setPicking(false)
             setPlaced(true)
             setPhase("deck")
+            writePlace({ mode: "region", regionId: id })
+            delete document.documentElement.dataset.resume
           }}
         />
       ) : null}

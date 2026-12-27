@@ -12,7 +12,7 @@
 - **Mid-deck shuffle:** shuffle the active region's deck at any time without repeating the current bird on the next card.
 - **Location-aware region matching:** detects your region via browser geolocation (with IP fallback) or lets you pick any region manually.
 - **Keyboard shortcuts:** `Space` play/pause, `Enter` advance reveal (`Sound` → `Picture` → `Name`), `←` / `→` previous/next card.
-- **Dark & light themes** and **Add to Home Screen (PWA)** support (`/?install=1`).
+- **Dark & light themes** and **Add to Home Screen (PWA)** support (`/?install=1&platform=ios`).
 
 ## Getting Started
 

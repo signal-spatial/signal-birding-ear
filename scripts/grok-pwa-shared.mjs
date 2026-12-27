@@ -151,14 +151,26 @@ export function stripInstallParams(url) {
   return rest ? `${path}?${rest}` : path;
 }
 
-export function renderInstallPageHtml(template, { host, url } = {}) {
+export function appDisplayName(hostHeader, site = {}) {
+  const fromSite = String(site?.title ?? "").trim();
+  return fromSite || appNameFromHost(hostHeader);
+}
+
+function themeColorFromSite(site = {}) {
+  const raw = String(site?.color ?? "").trim();
+  const hex = raw.startsWith("#") ? raw.slice(1) : raw;
+  return /^[0-9a-fA-F]{6}$/.test(hex) ? `#${hex}` : "#000000";
+}
+
+export function renderInstallPageHtml(template, { host, url, site } = {}) {
   return String(template)
-    .replaceAll("{{APP_NAME}}", escapeHtml(appNameFromHost(host)))
+    .replaceAll("{{APP_NAME}}", escapeHtml(appDisplayName(host, site)))
     .replaceAll("{{APP_URL}}", escapeHtml(stripInstallParams(url)));
 }
 
-export function renderWebManifest(hostHeader) {
-  const name = appNameFromHost(hostHeader);
+export function renderWebManifest(hostHeader, site = {}) {
+  const name = appDisplayName(hostHeader, site);
+  const theme = themeColorFromSite(site);
   return JSON.stringify(
     {
       name,
@@ -167,8 +179,8 @@ export function renderWebManifest(hostHeader) {
       start_url: "/",
       scope: "/",
       display: "standalone",
-      background_color: "#000000",
-      theme_color: "#000000",
+      background_color: theme,
+      theme_color: theme,
       icons: [
         {
           src: "/__grok/icon-180.png",
