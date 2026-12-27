@@ -8,7 +8,9 @@
 
 - **168 species across 35 regions** spanning North America, South America, Europe, Africa, Asia, Oceania, and the Pacific.
 - **Song & call playback** with an interactive waveform, `0.75×` / `1×` / `1.25×` speed control, autoplay, repeat, and separate call recordings for 80 species.
-- **Three-stage flashcards:** listen to the audio first, reveal the bird photo (fitted cleanly inside the card frame across mobile and desktop screens), then reveal the common name, optional scientific name, and listening note.
+- **Three-stage flashcards:** listen to the audio first, reveal the bird photo (fitted cleanly inside the card frame across mobile and desktop screens), then reveal the common name, optional scientific name, and listening note. After the name, mark **Knew it** or **Hear it again**.
+- **Done screen:** see which birds you knew, replay any bird, hear the ones to review, shuffle, or pick another region.
+- **Song and call:** Song and Call are separate controls. If a bird has no separate call, Call stays unavailable and the card says so.
 - **Mid-deck shuffle:** shuffle the active region's deck at any time without repeating the current bird on the next card.
 - **Location-aware region matching:** detects your region via browser geolocation (with IP fallback) or lets you pick any region manually.
 - **Keyboard shortcuts:** `Space` play/pause, `Enter` advance reveal (`Sound` → `Picture` → `Name`), `←` / `→` previous/next card.

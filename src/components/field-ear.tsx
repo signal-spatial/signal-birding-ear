@@ -3,6 +3,7 @@ import { Pause, Play, RotateCcw, Shuffle } from "lucide-react"
 import { regions, species } from "@/data/catalog"
 import type { Region, Species } from "@/data/types"
 import { formatClock, matchRegion, shuffle, shuffleDeck } from "@/lib/deck"
+import { hearAgainIds, knownCount, markLabel, type Marks } from "@/lib/marks"
 import { readPlace, writePlace } from "@/lib/place"
 import { Waveform } from "@/components/waveform"
 
@@ -195,7 +196,14 @@ function useClip(url: string, rate: number, loop: boolean, autoplay: boolean, pl
     void audio.play().catch(() => {})
   }, [])
 
-  return { audioRef, playing, peaks, label, duration, toggle, failed }
+  const replay = useCallback(() => {
+    const audio = audioRef.current
+    if (!audio) return
+    audio.currentTime = 0
+    void audio.play().catch(() => {})
+  }, [])
+
+  return { audioRef, playing, peaks, label, duration, toggle, replay, failed }
 }
 
 function Flashcard({
@@ -212,6 +220,8 @@ function Flashcard({
   kind,
   onKind,
   playToken,
+  known,
+  onMark,
   onNext,
   onPrev,
   onShuffle,
@@ -229,6 +239,8 @@ function Flashcard({
   kind: "song" | "call"
   onKind: (kind: "song" | "call") => void
   playToken: number
+  known: boolean | undefined
+  onMark: (known: boolean) => void
   onNext: () => void
   onPrev: () => void
   onShuffle: () => void
@@ -302,12 +314,12 @@ function Flashcard({
                   {clip.label}
                   {clip.duration > 0 ? ` / ${formatClock(clip.duration)}` : ""}
                 </p>
-                <div className="flex gap-4" role="group" aria-label="Song or call">
+                <div className="flex rounded-full border border-line p-1" role="group" aria-label="Song or call">
                   <button
                     type="button"
                     onClick={() => onKind("song")}
                     aria-pressed={hearing === "song"}
-                    className={`min-h-9 text-sm ${hearing === "song" ? "font-medium" : "text-muted"}`}
+                    className={`min-h-9 rounded-full px-4 text-sm ${hearing === "song" ? "bg-foreground font-medium text-background" : "text-muted"}`}
                   >
                     Song
                   </button>
@@ -316,11 +328,12 @@ function Flashcard({
                     onClick={() => onKind("call")}
                     aria-pressed={hearing === "call"}
                     disabled={!hasCall}
-                    className={`min-h-9 text-sm ${hearing === "call" ? "font-medium" : "text-muted"} disabled:opacity-30`}
+                    className={`min-h-9 rounded-full px-4 text-sm ${hearing === "call" ? "bg-foreground font-medium text-background" : "text-muted"} disabled:text-subtle`}
                   >
                     Call
                   </button>
                 </div>
+                {hasCall ? null : <p className="text-center text-xs text-muted">No separate call for this bird.</p>}
                 {clip.failed ? (
                   <p className="text-center text-xs text-muted">This recording didn’t load. You can still flip.</p>
                 ) : null}
@@ -383,6 +396,30 @@ function Flashcard({
       </div>
       <div className="flex shrink-0 flex-col gap-2">
         {stage === "name" ? <p className="text-sm text-muted">{bird.note}</p> : null}
+        {stage === "name" ? (
+          <div className="flex gap-2" role="group" aria-label="Self-check">
+            <button
+              type="button"
+              onClick={() => onMark(true)}
+              aria-pressed={known === true}
+              className={`min-h-9 rounded-full px-4 text-sm font-medium ${known === true ? "bg-foreground text-background" : "text-muted"}`}
+            >
+              Knew it
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onMark(false)
+                setStage("sound")
+                clip.replay()
+              }}
+              aria-pressed={known === false}
+              className={`min-h-9 rounded-full px-4 text-sm font-medium ${known === false ? "bg-foreground text-background" : "text-muted"}`}
+            >
+              Hear it again
+            </button>
+          </div>
+        ) : null}
         <div className="flex items-center justify-between gap-3">
           <button
             type="button"
@@ -637,6 +674,89 @@ function SettingsSheet({
   )
 }
 
+function DoneScreen({
+  regionName,
+  deck,
+  marks,
+  onSettings,
+  onReplay,
+  onHearAgain,
+  onShuffle,
+  onRegion,
+}: {
+  regionName: string
+  deck: Species[]
+  marks: Marks
+  onSettings: () => void
+  onReplay: (index: number) => void
+  onHearAgain: () => void
+  onShuffle: () => void
+  onRegion: () => void
+}) {
+  const ids = deck.map((item) => item.id)
+  const known = knownCount(ids, marks)
+  const again = hearAgainIds(ids, marks)
+  const marked = known + again.length
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
+      <header className="flex shrink-0 items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs text-muted">Birding Ear · {regionName}</p>
+          <h2 className="mt-1 font-display text-3xl leading-none font-medium tracking-tight">Done</h2>
+          <p className="mt-2 text-sm text-muted">
+            {marked === 0 ? `${deck.length} birds.` : `${known} of ${deck.length} known.`}
+            {again.length > 0 ? ` ${again.length} to hear again.` : ""}
+          </p>
+        </div>
+        <button type="button" onClick={onSettings} className="min-h-9 shrink-0 text-sm text-muted">
+          Settings
+        </button>
+      </header>
+      <p className="shrink-0 text-sm text-muted">Tap a bird to hear it again.</p>
+      <ul className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+        {deck.map((item, itemIndex) => (
+          <li key={item.id} className="border-t border-line">
+            <button
+              type="button"
+              onClick={() => onReplay(itemIndex)}
+              aria-label={`Hear ${item.common} again`}
+              className="flex min-h-11 w-full items-center justify-between gap-3 text-left"
+            >
+              <span className="text-sm">{item.common}</span>
+              <span className="text-xs text-muted">{markLabel(marks[item.id])}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="flex shrink-0 flex-col gap-2">
+        {again.length > 0 ? (
+          <button
+            type="button"
+            onClick={onHearAgain}
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-foreground text-sm font-medium text-background"
+          >
+            Hear these again
+          </button>
+        ) : null}
+        <button
+          type="button"
+          onClick={onShuffle}
+          className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full text-sm font-medium ${
+            again.length > 0 ? "text-foreground" : "bg-foreground text-background"
+          }`}
+        >
+          <RotateCcw size={16} />
+          Shuffle
+        </button>
+        <button type="button" onClick={onRegion} className="min-h-11 w-full text-sm font-medium">
+          Another region
+        </button>
+      </div>
+    </div>
+  )
+}
+
 export function FieldEar() {
   const [phase, setPhase] = useState<Phase>("deck")
   const [fix, setFix] = useState<Fix | null>(null)
@@ -657,6 +777,7 @@ export function FieldEar() {
   const [kind, setKind] = useState<"song" | "call">("song")
   const [playToken, setPlayToken] = useState(0)
   const [shuffleCount, setShuffleCount] = useState(0)
+  const [marks, setMarks] = useState<Marks>({})
 
   const matched = useMemo(() => (fix ? matchRegion(fix.lat, fix.lon, regions) : null), [fix])
   const region = useMemo(() => {
@@ -749,6 +870,7 @@ export function FieldEar() {
     const ids = region.birds.filter((id) => species[id])
     setOrder(shuffle(ids))
     setIndex(0)
+    setMarks({})
   }, [region])
 
   const deck = order.map((id) => species[id]).filter((bird): bird is Species => Boolean(bird))
@@ -799,6 +921,7 @@ export function FieldEar() {
     if (hit) {
       setOverrideId(null)
       setPlaced(true)
+      setPhase("deck")
       setMiss(null)
       writePlace({ mode: "here" })
       delete document.documentElement.dataset.resume
@@ -841,13 +964,19 @@ export function FieldEar() {
     setPhase("done")
   }
 
-  const rebuild = (enterDeck: boolean) => {
-    if (!region) return
-    const ids = region.birds.filter((id) => species[id])
+  const rebuild = (enterDeck: boolean, ids = region?.birds.filter((id) => species[id]) ?? []) => {
+    if (!region || ids.length === 0) return
     setOrder(shuffleDeck(ids, bird?.id))
     setIndex(0)
+    setMarks({})
     setShuffleCount((count) => count + 1)
     if (enterDeck) setPhase("deck")
+  }
+
+  const reviewAgain = () => {
+    const ids = hearAgainIds(order, marks)
+    if (ids.length === 0) return
+    rebuild(true, ids)
   }
 
   return (
@@ -868,6 +997,10 @@ export function FieldEar() {
             scientific={listen.scientific}
             kind={kind}
             playToken={playToken}
+            known={marks[bird.id]}
+            onMark={(next) => {
+              setMarks((current) => ({ ...current, [bird.id]: next }))
+            }}
             onKind={(next) => {
               setKind((current) => {
                 if (current !== next) setPlayToken((token) => token + 1)
@@ -884,40 +1017,19 @@ export function FieldEar() {
         ) : null}
 
         {placed && phase === "done" && region ? (
-          <div className="flex min-h-0 flex-1 flex-col gap-4">
-            <div className="shrink-0">
-              <p className="text-xs text-muted">Birding Ear · {region.name}</p>
-              <h2 className="mt-1 font-display text-3xl leading-none font-medium tracking-tight">Done</h2>
-              <p className="mt-2 text-sm text-muted">{deck.length} birds.</p>
-              <button type="button" onClick={() => setSettingsOpen(true)} className="mt-3 min-h-9 text-sm text-muted">
-                Settings
-              </button>
-            </div>
-            <ul className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-              {deck.map((item, itemIndex) => (
-                <li key={item.id} className="border-t border-line">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIndex(itemIndex)
-                      setPhase("deck")
-                    }}
-                    className="flex min-h-11 w-full items-center text-left text-sm"
-                  >
-                    {item.common}
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <button
-              type="button"
-              onClick={() => rebuild(true)}
-              className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-foreground text-sm font-medium text-background"
-            >
-              <RotateCcw size={16} />
-              Shuffle
-            </button>
-          </div>
+          <DoneScreen
+            regionName={region.name}
+            deck={deck}
+            marks={marks}
+            onSettings={() => setSettingsOpen(true)}
+            onReplay={(itemIndex) => {
+              setIndex(itemIndex)
+              setPhase("deck")
+            }}
+            onHearAgain={reviewAgain}
+            onShuffle={() => rebuild(true)}
+            onRegion={() => setPicking(true)}
+          />
         ) : null}
       </div>
 
