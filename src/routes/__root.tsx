@@ -41,7 +41,7 @@ export const Route = createRootRoute({
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{var t=localStorage.getItem('birding-ear-theme')||localStorage.getItem('field-ear-theme');if(t==='light')document.documentElement.dataset.theme='light'}catch(e){}",
+              "try{var t=localStorage.getItem('birding-ear-theme')||localStorage.getItem('field-ear-theme');if(t==='light')document.documentElement.dataset.theme='light';if(localStorage.getItem('birding-ear-place')){document.documentElement.dataset.resume='1';var s=document.createElement('style');s.textContent='html[data-resume=\"1\"] [data-intro]{visibility:hidden}';document.head.appendChild(s)}}catch(e){}",
           }}
         />
         <HeadContent />

@@ -1,5 +1,6 @@
 {
   "title": "Birding Ear",
+  "description": "Birding Ear plays the songs and calls around you, in a new order each visit.",
   "type": "x:game",
   "card": "custom",
   "color": "121110"

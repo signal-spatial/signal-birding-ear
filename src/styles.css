@@ -172,6 +172,10 @@
   object-position: center;
 }
 
+html[data-resume="1"] [data-intro] {
+  visibility: hidden;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ear-card,
   .ear-name-sheet {
