@@ -1,11 +1,11 @@
 {
-  "name": "signal-birding-ear",
-  "description": "Listening test of bird songs and calls. A new order each visit, for the place you're in.",
+  "name": "signal-opi",
+  "description": "OPI, Ornithological Playback Identification. Listening test of bird songs and calls. A new order each visit, for the place you're in.",
   "license": "MIT",
   "homepage": "https://birding-ear.signalspatial.com",
   "repository": {
     "type": "git",
-    "url": "https://github.com/signal-spatial/signal-birding-ear.git"
+    "url": "https://github.com/signal-spatial/signal-opi.git"
   },
   "private": true,
   "sideEffects": false,
@@ -23,7 +23,7 @@
     "preview:stop": "node scripts/preview.mjs stop",
     "typecheck": "tsc --noEmit",
     "check:auth": "node scripts/check-auth-invariant.mjs",
-    "test": "node --test 'scripts/**/*.test.mjs' && node --experimental-strip-types --test src/lib/app-data/app-data.test.ts src/lib/app-data/readiness-schedule.test.ts src/lib/auth/gate-identity.test.ts src/lib/auth/sign-in-gate.test.ts src/lib/preview-path-prefix.test.ts src/lib/place.test.ts src/lib/marks.test.ts",
+    "test": "node --test 'scripts/**/*.test.mjs' && node --experimental-strip-types --test src/lib/app-data/app-data.test.ts src/lib/app-data/readiness-schedule.test.ts src/lib/auth/gate-identity.test.ts src/lib/auth/sign-in-gate.test.ts src/lib/preview-path-prefix.test.ts src/lib/place.test.ts src/lib/prefs.test.ts src/lib/marks.test.ts",
     "lint": "eslint .",
     "format": "prettier --write ."
   },

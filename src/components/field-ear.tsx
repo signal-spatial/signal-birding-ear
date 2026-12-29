@@ -4,7 +4,16 @@ import { regions, species } from "@/data/catalog"
 import type { Region, Species } from "@/data/types"
 import { formatClock, matchRegion, shuffle, shuffleDeck } from "@/lib/deck"
 import { hearAgainIds, knownCount, markLabel, type Marks } from "@/lib/marks"
+import { APP_NAME, APP_TAGLINE } from "@/lib/brand"
 import { readPlace, writePlace } from "@/lib/place"
+import {
+  LISTEN_KEY,
+  LISTEN_KEY_FALLBACKS,
+  THEME_KEY,
+  THEME_KEY_FALLBACKS,
+  readStored,
+  writeStored,
+} from "@/lib/prefs"
 import { Waveform } from "@/components/waveform"
 
 type Phase = "deck" | "done"
@@ -16,9 +25,6 @@ type Fix = {
   city?: string
   admin?: string
 }
-
-const THEME_KEY = "birding-ear-theme"
-const LISTEN_KEY = "birding-ear-listen"
 
 type ThemeName = "dark" | "light"
 type Rate = 0.75 | 1 | 1.25
@@ -37,17 +43,13 @@ const defaultListen: ListenSettings = {
 }
 
 function readTheme(): ThemeName {
-  try {
-    const value = localStorage.getItem(THEME_KEY) ?? localStorage.getItem("field-ear-theme")
-    return value === "light" ? "light" : "dark"
-  } catch {
-    return "dark"
-  }
+  const value = readStored(THEME_KEY, THEME_KEY_FALLBACKS)
+  return value === "light" ? "light" : "dark"
 }
 
 function readListen(): ListenSettings {
   try {
-    const raw = localStorage.getItem(LISTEN_KEY)
+    const raw = readStored(LISTEN_KEY, LISTEN_KEY_FALLBACKS)
     if (!raw) return defaultListen
     const parsed = JSON.parse(raw) as Partial<ListenSettings>
     const rate: Rate = parsed.rate === 0.75 || parsed.rate === 1.25 ? parsed.rate : 1
@@ -63,11 +65,24 @@ function readListen(): ListenSettings {
 }
 
 function writeListen(next: ListenSettings) {
-  try {
-    localStorage.setItem(LISTEN_KEY, JSON.stringify(next))
-  } catch {
-    /* storage may be blocked */
-  }
+  writeStored(LISTEN_KEY, JSON.stringify(next))
+}
+
+function BrandLockup({ compact = false }: { compact?: boolean }) {
+  return (
+    <div className="min-w-0">
+      <p
+        className={
+          compact
+            ? "font-display text-lg leading-none font-medium tracking-tight"
+            : "font-display text-3xl leading-none font-medium tracking-tight"
+        }
+      >
+        {APP_NAME}
+      </p>
+      <p className="mt-1 text-xs text-muted">{APP_TAGLINE}</p>
+    </div>
+  )
 }
 
 function applyTheme(next: ThemeName) {
@@ -75,11 +90,7 @@ function applyTheme(next: ThemeName) {
   const chrome = getComputedStyle(document.body).backgroundColor
   const meta = document.querySelector('meta[name="theme-color"]')
   if (meta && chrome) meta.setAttribute("content", chrome)
-  try {
-    localStorage.setItem(THEME_KEY, next)
-  } catch {
-    /* storage may be blocked */
-  }
+  writeStored(THEME_KEY, next)
 }
 
 function peaksFrom(buffer: AudioBuffer): number[] {
@@ -279,8 +290,8 @@ function Flashcard({
     <div className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col gap-2">
       <header className="flex shrink-0 items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs text-muted">Birding Ear</p>
-          <button type="button" onClick={onPlace} className="mt-0.5 block max-w-full truncate text-left text-sm font-medium">
+          <BrandLockup compact />
+          <button type="button" onClick={onPlace} className="mt-1 block max-w-full truncate text-left text-sm font-medium">
             {place}
           </button>
         </div>
@@ -601,8 +612,11 @@ function SettingsSheet({
         className="flex max-h-[88dvh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-background px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:rounded-3xl"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-3xl leading-none font-medium">Settings</h2>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <BrandLockup compact />
+            <h2 className="mt-3 font-display text-3xl leading-none font-medium">Settings</h2>
+          </div>
           <button type="button" onClick={onClose} className="min-h-9 text-sm text-muted">
             Close
           </button>
@@ -702,7 +716,8 @@ function DoneScreen({
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <header className="flex shrink-0 items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs text-muted">Birding Ear · {regionName}</p>
+          <BrandLockup compact />
+          <p className="mt-2 text-xs text-muted">{regionName}</p>
           <h2 className="mt-1 font-display text-3xl leading-none font-medium tracking-tight">Done</h2>
           <p className="mt-2 text-sm text-muted">
             {marked === 0 ? `${deck.length} birds.` : `${known} of ${deck.length} known.`}
@@ -1048,8 +1063,8 @@ export function FieldEar() {
               />
             </div>
             <div className="shrink-0">
-              <p className="text-xs text-muted">Birding Ear</p>
-              <h1 className="mt-1 font-display text-3xl leading-tight font-medium tracking-tight">
+              <BrandLockup />
+              <h1 className="mt-3 font-display text-3xl leading-tight font-medium tracking-tight">
                 Where are you listening?
               </h1>
               <div className="mt-4 flex flex-col gap-2">

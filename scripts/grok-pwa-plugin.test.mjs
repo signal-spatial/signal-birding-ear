@@ -517,15 +517,15 @@ test("renders the manifest with the per-app name", () => {
 });
 
 test("site title names the manifest and install page on a custom domain", () => {
-  const site = { title: "Birding Ear", color: "121110" };
-  assert.equal(appDisplayName("birding-ear.signalspatial.com", site), "Birding Ear");
+  const site = { title: "OPI", color: "121110" };
+  assert.equal(appDisplayName("birding-ear.signalspatial.com", site), "OPI");
   const manifest = JSON.parse(renderWebManifest("birding-ear.signalspatial.com", site));
-  assert.equal(manifest.name, "Birding Ear");
-  assert.equal(manifest.short_name, "Birding Ear");
+  assert.equal(manifest.name, "OPI");
+  assert.equal(manifest.short_name, "OPI");
   assert.equal(manifest.theme_color, "#121110");
   assert.equal(manifest.background_color, "#121110");
   const html = renderInstallPage("birding-ear.signalspatial.com", "/?install=1&platform=ios", site);
-  assert.match(html, /Add Birding Ear to your/);
+  assert.match(html, /Add OPI to your/);
 });
 
 // Tripwires: the deployed-app path only works if Nitro scans server/ — an
