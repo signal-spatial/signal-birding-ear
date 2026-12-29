@@ -1,4 +1,6 @@
-# Birding Ear
+# OPI
+
+**Ornithological Playback Identification**
 
 **signal_spatial** · Live at **[birding-ear.signalspatial.com](https://birding-ear.signalspatial.com)**
 
@@ -21,8 +23,8 @@
 Requires **Node.js 22+**.
 
 ```bash
-git clone https://github.com/signal-spatial/signal-birding-ear.git
-cd signal-birding-ear
+git clone https://github.com/signal-spatial/signal-opi.git
+cd signal-opi
 npm install
 npm run dev
 ```

@@ -1,9 +1,8 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router"
 import { AuthProvider } from "@/lib/auth/provider"
 import { PreviewHostBridge } from "@/components/preview-host-bridge"
+import { APP_DESCRIPTION, APP_NAME } from "@/lib/brand"
 import appCss from "../styles.css?url"
-
-const APP_NAME = "Birding Ear"
 
 export const Route = createRootRoute({
   head: () => ({
@@ -13,8 +12,7 @@ export const Route = createRootRoute({
       { title: APP_NAME },
       {
         name: "description",
-        content:
-          "Birding Ear plays the songs and calls around you, in a new order each visit.",
+        content: APP_DESCRIPTION,
       },
       { name: "theme-color", content: "#121110" },
     ],
@@ -41,7 +39,7 @@ export const Route = createRootRoute({
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{var t=localStorage.getItem('birding-ear-theme')||localStorage.getItem('field-ear-theme');if(t==='light')document.documentElement.dataset.theme='light';if(localStorage.getItem('birding-ear-place')){document.documentElement.dataset.resume='1';var s=document.createElement('style');s.textContent='html[data-resume=\"1\"] [data-intro]{visibility:hidden}';document.head.appendChild(s)}}catch(e){}",
+              "try{var t=localStorage.getItem('opi-theme')||localStorage.getItem('birding-ear-theme')||localStorage.getItem('field-ear-theme');if(t==='light')document.documentElement.dataset.theme='light';if(localStorage.getItem('opi-place')||localStorage.getItem('birding-ear-place')||localStorage.getItem('field-ear-place')){document.documentElement.dataset.resume='1';var s=document.createElement('style');s.textContent='html[data-resume=\"1\"] [data-intro]{visibility:hidden}';document.head.appendChild(s)}}catch(e){}",
           }}
         />
         <HeadContent />
