@@ -2,7 +2,7 @@
 
 **Ornithological Playback Identification**
 
-**signal_spatial** · Live at **[birding-ear.signalspatial.com](https://birding-ear.signalspatial.com)**
+**signal_spatial** · Live at **[opi.signalspatial.com](https://opi.signalspatial.com)**
 
 > Regional bird song and call listening flashcards. Plays the birds around you in a fresh shuffled order each visit.
 
@@ -64,7 +64,7 @@ The dev server starts at `http://localhost:8080/`. No environment variables or e
 
 ## Deployment
 
-This app builds with Nitro's `vercel` preset (`vite.config.ts`) and deploys automatically to Vercel from `main`, served at **[birding-ear.signalspatial.com](https://birding-ear.signalspatial.com)** via Cloudflare DNS.
+This app builds with Nitro's `vercel` preset (`vite.config.ts`) and deploys automatically to Vercel from `main`, served at **[opi.signalspatial.com](https://opi.signalspatial.com)** via Cloudflare DNS.
 
 ## Media Sources & Attribution
 

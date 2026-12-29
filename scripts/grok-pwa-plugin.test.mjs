@@ -518,13 +518,13 @@ test("renders the manifest with the per-app name", () => {
 
 test("site title names the manifest and install page on a custom domain", () => {
   const site = { title: "OPI", color: "121110" };
-  assert.equal(appDisplayName("birding-ear.signalspatial.com", site), "OPI");
-  const manifest = JSON.parse(renderWebManifest("birding-ear.signalspatial.com", site));
+  assert.equal(appDisplayName("opi.signalspatial.com", site), "OPI");
+  const manifest = JSON.parse(renderWebManifest("opi.signalspatial.com", site));
   assert.equal(manifest.name, "OPI");
   assert.equal(manifest.short_name, "OPI");
   assert.equal(manifest.theme_color, "#121110");
   assert.equal(manifest.background_color, "#121110");
-  const html = renderInstallPage("birding-ear.signalspatial.com", "/?install=1&platform=ios", site);
+  const html = renderInstallPage("opi.signalspatial.com", "/?install=1&platform=ios", site);
   assert.match(html, /Add OPI to your/);
 });
 

@@ -2,7 +2,7 @@
   "name": "signal-opi",
   "description": "OPI, Ornithological Playback Identification. Listening test of bird songs and calls. A new order each visit, for the place you're in.",
   "license": "MIT",
-  "homepage": "https://birding-ear.signalspatial.com",
+  "homepage": "https://opi.signalspatial.com",
   "repository": {
     "type": "git",
     "url": "https://github.com/signal-spatial/signal-opi.git"
