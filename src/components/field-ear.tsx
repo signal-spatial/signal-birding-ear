@@ -2,7 +2,18 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Pause, Play, RotateCcw, Shuffle } from "lucide-react"
 import { regions, species } from "@/data/catalog"
 import type { Region, Species } from "@/data/types"
-import { formatClock, matchRegion, shuffle, shuffleDeck } from "@/lib/deck"
+import { formatClock, shuffle, shuffleDeck } from "@/lib/deck"
+import {
+  DEVICE_LOCATION_OPTIONS,
+  LOCATION_DENIED_MESSAGE,
+  LOCATION_NEARBY_MISS_MESSAGE,
+  LOCATION_UNAVAILABLE_MESSAGE,
+  parseGeoJs,
+  regionFromFix,
+  isPermissionDenied,
+  type Fix,
+  type GeoJsResponse,
+} from "@/lib/locate"
 import { hearAgainIds, knownCount, markLabel, type Marks } from "@/lib/marks"
 import {
   cacheDeckMedia,
@@ -33,13 +44,6 @@ import { Waveform } from "@/components/waveform"
 
 type Phase = "deck" | "done"
 type Stage = "sound" | "picture" | "name"
-type Fix = {
-  lat: number
-  lon: number
-  source: "device" | "network"
-  city?: string
-  admin?: string
-}
 
 type ThemeName = "dark" | "light"
 type Rate = 0.75 | 1 | 1.25
@@ -830,13 +834,14 @@ export function FieldEar() {
   const [progress, setProgress] = useState<RegionProgress>({})
   const [reviewOffer, setReviewOffer] = useState(false)
 
-  const matched = useMemo(() => (fix ? matchRegion(fix.lat, fix.lon, regions) : null), [fix])
+  const matched = useMemo(() => (fix ? regionFromFix(fix, regions) : null), [fix])
   const region = useMemo(() => {
     if (overrideId) return regions.find((item) => item.id === overrideId) ?? null
     return matched
   }, [matched, overrideId])
 
   const networkFix = useRef<Promise<Fix | null> | null>(null)
+  const locateWatchdog = useRef<number | null>(null)
 
   const lookupNetwork = () => {
     if (!networkFix.current) {
@@ -845,22 +850,7 @@ export function FieldEar() {
       })
         .then(async (response) => {
           if (!response.ok) return null
-          const data = (await response.json()) as {
-            latitude?: string
-            longitude?: string
-            city?: string
-            region?: string
-          }
-          const lat = Number(data.latitude)
-          const lon = Number(data.longitude)
-          if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null
-          return {
-            lat,
-            lon,
-            source: "network" as const,
-            city: data.city || undefined,
-            admin: data.region || undefined,
-          }
+          return parseGeoJs((await response.json()) as GeoJsResponse)
         })
         .catch(() => null)
     }
@@ -963,7 +953,7 @@ export function FieldEar() {
     }
     if (!networkDone) return
     setRestoringHere(false)
-    setMiss(fix ? "Nothing listed nearby." : "Location is unavailable. Choose a region.")
+    setMiss(fix ? LOCATION_NEARBY_MISS_MESSAGE : LOCATION_UNAVAILABLE_MESSAGE)
     delete document.documentElement.dataset.resume
   }, [ready, restoringHere, matched, placed, networkDone, fix])
 
@@ -988,10 +978,27 @@ export function FieldEar() {
     return () => window.removeEventListener("keydown", onKey)
   }, [ready, placed, picking, settingsOpen])
 
+  const clearLocateWatchdog = () => {
+    if (locateWatchdog.current !== null) {
+      window.clearTimeout(locateWatchdog.current)
+      locateWatchdog.current = null
+    }
+  }
+
+  const failLocate = (message: string) => {
+    clearLocateWatchdog()
+    setLocating(false)
+    setPlaced(false)
+    setRestoringHere(false)
+    delete document.documentElement.dataset.resume
+    setMiss(message)
+  }
+
   const placeHere = (next: Fix | null) => {
+    clearLocateWatchdog()
     setLocating(false)
     if (next) setFix(next)
-    const hit = next ? matchRegion(next.lat, next.lon, regions) : null
+    const hit = next ? regionFromFix(next, regions) : null
     if (hit) {
       setOverrideId(null)
       setPlaced(true)
@@ -1004,34 +1011,67 @@ export function FieldEar() {
     setPlaced(false)
     setRestoringHere(false)
     delete document.documentElement.dataset.resume
-    setMiss(next ? "Nothing listed nearby." : "Location is unavailable. Choose a region.")
+    setMiss(next ? LOCATION_NEARBY_MISS_MESSAGE : LOCATION_UNAVAILABLE_MESSAGE)
+  }
+
+  const fallbackToNetwork = () => {
+    void lookupNetwork().then((next) => {
+      if (next && regionFromFix(next, regions)) {
+        placeHere(next)
+        return
+      }
+      failLocate(LOCATION_UNAVAILABLE_MESSAGE)
+    })
   }
 
   const chooseHere = () => {
+    const geo = navigator.geolocation
+    let settled = false
+    const settle = (run: () => void) => {
+      if (settled) return
+      settled = true
+      clearLocateWatchdog()
+      run()
+    }
+
+    // iOS Safari only shows the permission prompt when getCurrentPosition runs
+    // synchronously inside the tap handler, before any await or Permissions query.
+    if (geo) {
+      geo.getCurrentPosition(
+        (position) => {
+          settle(() => {
+            placeHere({
+              lat: position.coords.latitude,
+              lon: position.coords.longitude,
+              source: "device",
+            })
+          })
+        },
+        (error) => {
+          settle(() => {
+            if (isPermissionDenied(error)) {
+              failLocate(LOCATION_DENIED_MESSAGE)
+              return
+            }
+            fallbackToNetwork()
+          })
+        },
+        DEVICE_LOCATION_OPTIONS,
+      )
+    }
+
     setMiss(null)
     setRestoringHere(false)
     setLocating(true)
 
-    const fallback = () => {
-      void lookupNetwork().then((next) => placeHere(next ?? fix))
-    }
-
-    if (!navigator.geolocation) {
-      fallback()
+    if (!geo) {
+      fallbackToNetwork()
       return
     }
 
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        placeHere({
-          lat: position.coords.latitude,
-          lon: position.coords.longitude,
-          source: "device",
-        })
-      },
-      fallback,
-      { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 },
-    )
+    locateWatchdog.current = window.setTimeout(() => {
+      settle(() => fallbackToNetwork())
+    }, 45000)
   }
 
   const finishDeck = () => {
@@ -1167,13 +1207,9 @@ export function FieldEar() {
                   disabled={locating}
                   className="min-h-12 w-full rounded-full bg-foreground text-sm font-medium text-background disabled:opacity-60"
                 >
-                  {locating
-                    ? "Finding your location"
-                    : fix?.city
-                      ? `This location · ${fix.city}`
-                      : "This location"}
+                  {locating ? "Finding your location" : "This location"}
                 </button>
-                <p className="min-h-4 text-center text-xs text-muted">{miss ?? "\u00a0"}</p>
+                <p className="min-h-4 text-center text-sm text-foreground">{miss ?? "\u00a0"}</p>
                 <button
                   type="button"
                   onClick={() => setPicking(true)}
