@@ -4,6 +4,20 @@ import { regions, species } from "@/data/catalog"
 import type { Region, Species } from "@/data/types"
 import { formatClock, matchRegion, shuffle, shuffleDeck } from "@/lib/deck"
 import { hearAgainIds, knownCount, markLabel, type Marks } from "@/lib/marks"
+import {
+  cacheDeckMedia,
+  deckMediaUrls,
+  preloadMedia,
+  registerDeckCache,
+} from "@/lib/deck-cache"
+import {
+  marksForRegion,
+  missedBirdIds,
+  readRegionProgress,
+  withRegionMark,
+  writeRegionProgress,
+  type RegionProgress,
+} from "@/lib/progress"
 import { APP_NAME, APP_TAGLINE } from "@/lib/brand"
 import { readPlace, writePlace } from "@/lib/place"
 import {
@@ -14,6 +28,7 @@ import {
   readStored,
   writeStored,
 } from "@/lib/prefs"
+import { InstallPrompt } from "@/components/install-prompt"
 import { Waveform } from "@/components/waveform"
 
 type Phase = "deck" | "done"
@@ -127,9 +142,13 @@ function useClip(url: string, rate: number, loop: boolean, autoplay: boolean, pl
   const [peaks, setPeaks] = useState<number[]>([])
   const [label, setLabel] = useState("0:00")
   const [duration, setDuration] = useState(0)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     setFailed(false)
+    setPeaks([])
+    setLabel("0:00")
+    setDuration(0)
     const audio = new Audio()
     audio.crossOrigin = "anonymous"
     audio.preload = "auto"
@@ -187,7 +206,12 @@ function useClip(url: string, rate: number, loop: boolean, autoplay: boolean, pl
       audioRef.current = null
       if (audioContext) void audioContext.close()
     }
-  }, [url])
+  }, [url, attempt])
+
+  const retry = useCallback(() => {
+    setFailed(false)
+    setAttempt((current) => current + 1)
+  }, [])
 
   useEffect(() => {
     const audio = audioRef.current
@@ -214,7 +238,7 @@ function useClip(url: string, rate: number, loop: boolean, autoplay: boolean, pl
     void audio.play().catch(() => {})
   }, [])
 
-  return { audioRef, playing, peaks, label, duration, toggle, replay, failed }
+  return { audioRef, playing, peaks, label, duration, toggle, replay, retry, failed }
 }
 
 function Flashcard({
@@ -346,7 +370,16 @@ function Flashcard({
                 </div>
                 {hasCall ? null : <p className="text-center text-xs text-muted">No separate call for this bird.</p>}
                 {clip.failed ? (
-                  <p className="text-center text-xs text-muted">This recording didn’t load. You can still flip.</p>
+                  <div className="flex flex-col items-center gap-2">
+                    <p className="text-center text-xs text-muted">This recording didn’t load. You can still flip.</p>
+                    <button
+                      type="button"
+                      onClick={clip.retry}
+                      className="min-h-9 rounded-full border border-line px-4 text-sm font-medium"
+                    >
+                      Try again
+                    </button>
+                  </div>
                 ) : null}
               </div>
               <button
@@ -682,6 +715,7 @@ function SettingsSheet({
               {listen.scientific ? "On" : "Off"}
             </button>
           </div>
+          <InstallPrompt />
         </div>
       </div>
     </div>
@@ -793,6 +827,8 @@ export function FieldEar() {
   const [playToken, setPlayToken] = useState(0)
   const [shuffleCount, setShuffleCount] = useState(0)
   const [marks, setMarks] = useState<Marks>({})
+  const [progress, setProgress] = useState<RegionProgress>({})
+  const [reviewOffer, setReviewOffer] = useState(false)
 
   const matched = useMemo(() => (fix ? matchRegion(fix.lat, fix.lon, regions) : null), [fix])
   const region = useMemo(() => {
@@ -862,6 +898,8 @@ export function FieldEar() {
     setTheme(saved)
     applyTheme(saved)
     setListen(readListen())
+    setProgress(readRegionProgress())
+    void registerDeckCache()
   }, [])
 
   const chooseTheme = (next: ThemeName) => {
@@ -886,10 +924,31 @@ export function FieldEar() {
     setOrder(shuffle(ids))
     setIndex(0)
     setMarks({})
+    setReviewOffer(missedBirdIds(ids, marksForRegion(readRegionProgress(), region.id)).length > 0)
   }, [region])
 
   const deck = order.map((id) => species[id]).filter((bird): bird is Species => Boolean(bird))
   const bird = deck[index]
+  const nextBird = deck[index + 1]
+  const savedMisses = region
+    ? missedBirdIds(
+        region.birds.filter((id) => species[id]),
+        marksForRegion(progress, region.id),
+      )
+    : []
+
+  useEffect(() => {
+    if (!region || deck.length === 0) return
+    const birds = order.map((id) => species[id]).filter((item): item is Species => Boolean(item))
+    const urls = deckMediaUrls(birds)
+    preloadMedia(urls)
+    void cacheDeckMedia(urls)
+  }, [region, order, deck.length])
+
+  useEffect(() => {
+    if (!nextBird) return
+    preloadMedia(deckMediaUrls([nextBird]))
+  }, [nextBird])
 
   useEffect(() => {
     if (!ready || !restoringHere || placed) return
@@ -991,12 +1050,46 @@ export function FieldEar() {
   const reviewAgain = () => {
     const ids = hearAgainIds(order, marks)
     if (ids.length === 0) return
+    setReviewOffer(false)
     rebuild(true, ids)
+  }
+
+  const reviewSaved = () => {
+    if (savedMisses.length === 0) return
+    setReviewOffer(false)
+    rebuild(true, savedMisses)
+  }
+
+  const markBird = (birdId: string, known: boolean) => {
+    setMarks((current) => ({ ...current, [birdId]: known }))
+    if (!region) return
+    setProgress((current) => {
+      const next = withRegionMark(current, region.id, birdId, known)
+      writeRegionProgress(next)
+      return next
+    })
   }
 
   return (
     <main className="flex h-dvh min-h-0 flex-col overflow-hidden px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <div className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col">
+        {placed && phase === "deck" && reviewOffer && savedMisses.length > 0 ? (
+          <div className="mb-2 flex shrink-0 items-center justify-between gap-3 rounded-2xl border border-line px-3 py-2">
+            <p className="text-sm">
+              {savedMisses.length === 1
+                ? "1 bird to hear again from last time."
+                : `${savedMisses.length} birds to hear again from last time.`}
+            </p>
+            <button
+              type="button"
+              onClick={reviewSaved}
+              className="min-h-9 shrink-0 rounded-full bg-foreground px-3 text-sm font-medium text-background"
+            >
+              Review
+            </button>
+          </div>
+        ) : null}
+
         {placed && phase === "deck" && bird && region ? (
           <Flashcard
             key={`${shuffleCount}-${bird.id}-${index}`}
@@ -1014,7 +1107,7 @@ export function FieldEar() {
             playToken={playToken}
             known={marks[bird.id]}
             onMark={(next) => {
-              setMarks((current) => ({ ...current, [bird.id]: next }))
+              markBird(bird.id, next)
             }}
             onKind={(next) => {
               setKind((current) => {
@@ -1095,6 +1188,7 @@ export function FieldEar() {
                 >
                   Settings
                 </button>
+                <InstallPrompt />
               </div>
             </div>
           </div>

@@ -46,6 +46,10 @@ export const species: Record<string, Species> = {
     "audioPage": "https://commons.wikimedia.org/wiki/File:Corvus_brachyrhynchos_-_American_Crow_XC112598.mp3",
     "audioCredit": "Jonathon Jongsma",
     "audioLicense": "CC BY-SA 3.0",
+    "callUrl": "https://upload.wikimedia.org/wikipedia/commons/2/26/Corvus_brachyrhynchos_-_American_Crow_XC155441.mp3",
+    "callPage": "https://commons.wikimedia.org/wiki/File:Corvus_brachyrhynchos_-_American_Crow_XC155441.mp3",
+    "callCredit": "Jonathon Jongsma",
+    "callLicense": "CC BY-SA 3.0",
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/American_Crow_%28Corvus_brachyrhynchos%29_RWD.jpg/1280px-American_Crow_%28Corvus_brachyrhynchos%29_RWD.jpg",
     "imagePage": "https://commons.wikimedia.org/wiki/File%3AAmerican_Crow_(Corvus_brachyrhynchos)_RWD.jpg",
     "imageCredit": "DickDaniels ( http://carolinabirds.org/ )",
@@ -150,6 +154,10 @@ export const species: Record<string, Species> = {
     "audioPage": "https://commons.wikimedia.org/wiki/File:Cyanocitta_stelleri_-_Steller%27s_Jay_XC109654.mp3",
     "audioCredit": "Jonathon Jongsma",
     "audioLicense": "CC BY-SA 3.0",
+    "callUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Cyanocitta_stelleri_-_Steller%27s_Jay_XC110262.mp3",
+    "callPage": "https://commons.wikimedia.org/wiki/File:Cyanocitta_stelleri_-_Steller's_Jay_XC110262.mp3",
+    "callCredit": "Jonathon Jongsma",
+    "callLicense": "CC BY-SA 3.0",
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Cyanocitta_stelleri%2C_Aqua_Dulce_Creek%2C_San_Diego_County%2C_California_1.jpg/1280px-Cyanocitta_stelleri%2C_Aqua_Dulce_Creek%2C_San_Diego_County%2C_California_1.jpg",
     "imagePage": "https://commons.wikimedia.org/wiki/File%3ACyanocitta_stelleri,_Aqua_Dulce_Creek,_San_Diego_County,_California_1.jpg",
     "imageCredit": "milliebasden",
@@ -288,6 +296,10 @@ export const species: Record<string, Species> = {
     "audioPage": "https://commons.wikimedia.org/wiki/File%3AMelozone_crissalis_-_California_Towhee_XC110260.mp3",
     "audioCredit": "Jonathon Jongsma",
     "audioLicense": "CC BY-SA 3.0",
+    "callUrl": "https://upload.wikimedia.org/wikipedia/commons/1/13/Melozone_crissalis_-_California_Towhee_XC109663.mp3",
+    "callPage": "https://commons.wikimedia.org/wiki/File:Melozone_crissalis_-_California_Towhee_XC109663.mp3",
+    "callCredit": "Jonathon Jongsma",
+    "callLicense": "CC BY-SA 3.0",
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/California_Towhee_%28Melozone_crissalis%29_foraging.jpg/1280px-California_Towhee_%28Melozone_crissalis%29_foraging.jpg",
     "imagePage": "https://commons.wikimedia.org/wiki/File%3ACalifornia_Towhee_(Melozone_crissalis)_foraging.jpg",
     "imageCredit": "Saiquaticlifeform",
@@ -302,6 +314,10 @@ export const species: Record<string, Species> = {
     "audioPage": "https://commons.wikimedia.org/wiki/File:Sayornis_nigricans_-_Black_Phoebe_XC109602.mp3",
     "audioCredit": "Jonathon Jongsma",
     "audioLicense": "CC BY-SA 3.0",
+    "callUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Sayornis_nigricans_-_Black_Phoebe_XC109603.mp3",
+    "callPage": "https://commons.wikimedia.org/wiki/File:Sayornis_nigricans_-_Black_Phoebe_XC109603.mp3",
+    "callCredit": "Jonathon Jongsma",
+    "callLicense": "CC BY-SA 3.0",
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Black_phoebe_%28Sayornis_nigricans_aquaticus%29_Palopo.jpg/1280px-Black_phoebe_%28Sayornis_nigricans_aquaticus%29_Palopo.jpg",
     "imagePage": "https://commons.wikimedia.org/wiki/File%3ABlack_phoebe_(Sayornis_nigricans_aquaticus)_Palopo.jpg",
     "imageCredit": "Charles J. Sharp",
@@ -472,6 +488,10 @@ export const species: Record<string, Species> = {
     "audioPage": "https://commons.wikimedia.org/wiki/File%3ASitta_canadensis_-_Red-breasted_Nuthatch_XC78341.mp3",
     "audioCredit": "Jonathon Jongsma",
     "audioLicense": "CC BY-SA 3.0",
+    "callUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Sitta_canadensis_-_Red-breasted_Nuthatch_XC104516.mp3",
+    "callPage": "https://commons.wikimedia.org/wiki/File:Sitta_canadensis_-_Red-breasted_Nuthatch_XC104516.mp3",
+    "callCredit": "Jonathon Jongsma",
+    "callLicense": "CC BY-SA 3.0",
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Sitta_canadensis_CT2.jpg/1280px-Sitta_canadensis_CT2.jpg",
     "imagePage": "https://commons.wikimedia.org/wiki/File%3ASitta_canadensis_CT2.jpg",
     "imageCredit": "Cephas",
@@ -532,6 +552,10 @@ export const species: Record<string, Species> = {
     "audioPage": "https://commons.wikimedia.org/wiki/File:Cyanocitta_cristata_-_Blue_Jay_-_XC86755.ogg",
     "audioCredit": "Jonathon Jongsma",
     "audioLicense": "CC BY-SA 3.0",
+    "callUrl": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Cyanocitta_cristata_-_Blue_Jay_XC179708.mp3",
+    "callPage": "https://commons.wikimedia.org/wiki/File:Cyanocitta_cristata_-_Blue_Jay_XC179708.mp3",
+    "callCredit": "Jonathon Jongsma",
+    "callLicense": "CC BY-SA 4.0",
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/BlueJay121513b.jpg/1280px-BlueJay121513b.jpg",
     "imagePage": "https://commons.wikimedia.org/wiki/File:BlueJay121513b.jpg",
     "imageCredit": "Amos Oliver Doyle",
@@ -760,6 +784,10 @@ export const species: Record<string, Species> = {
     "audioPage": "https://commons.wikimedia.org/wiki/File:Tyrannus_tyrannus_-_Eastern_Kingbird_XC134875.ogg",
     "audioCredit": "Jonathon Jongsma",
     "audioLicense": "CC BY-SA 3.0",
+    "callUrl": "https://upload.wikimedia.org/wikipedia/commons/6/62/Tyrannus_tyrannus_-_Eastern_Kingbird_XC179703.mp3",
+    "callPage": "https://commons.wikimedia.org/wiki/File:Tyrannus_tyrannus_-_Eastern_Kingbird_XC179703.mp3",
+    "callCredit": "Jonathon Jongsma",
+    "callLicense": "CC BY-SA 4.0",
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Easterbn_Kingbird_Heinz.png/1280px-Easterbn_Kingbird_Heinz.png",
     "imagePage": "https://commons.wikimedia.org/wiki/File:Easterbn_Kingbird_Heinz.png",
     "imageCredit": "Chuck Homler d/b/a FocusOnwWildlife",
@@ -992,6 +1020,10 @@ export const species: Record<string, Species> = {
     "audioPage": "https://commons.wikimedia.org/wiki/File:Corvus_corax_-_Northern_Raven_-_XC110257.ogg",
     "audioCredit": "Jonathon Jongsma",
     "audioLicense": "CC BY-SA 3.0",
+    "callUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Corvus_corax_-_Northern_Raven_XC101590.mp3",
+    "callPage": "https://commons.wikimedia.org/wiki/File:Corvus_corax_-_Northern_Raven_XC101590.mp3",
+    "callCredit": "Jonathon Jongsma",
+    "callLicense": "CC BY-SA 3.0",
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Anchorage_White_Raven.jpg/1280px-Anchorage_White_Raven.jpg",
     "imagePage": "https://commons.wikimedia.org/wiki/File:Anchorage_White_Raven.jpg",
     "imageCredit": "Lisa Hupp/USFWS",
@@ -1516,6 +1548,10 @@ export const species: Record<string, Species> = {
     "audioPage": "https://commons.wikimedia.org/wiki/File:Turdus_pilaris_-_Fieldfare_XC531160.mp3",
     "audioCredit": "Benoît Van Hecke",
     "audioLicense": "CC BY-SA 4.0",
+    "callUrl": "https://upload.wikimedia.org/wikipedia/commons/9/95/Turdus_pilaris_-_Fieldfare_XC403028.mp3",
+    "callPage": "https://commons.wikimedia.org/wiki/File:Turdus_pilaris_-_Fieldfare_XC403028.mp3",
+    "callCredit": "Alexander K\u00fcrthy",
+    "callLicense": "CC BY-SA 4.0",
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/20190518_Kwiczo%C5%82_1604_8595_DxO.jpg/960px-20190518_Kwiczo%C5%82_1604_8595_DxO.jpg",
     "imagePage": "https://commons.wikimedia.org/wiki/File:20190518_Kwiczo%C5%82_1604_8595_DxO.jpg",
     "imageCredit": "Jakub Hałun",
@@ -1700,6 +1736,10 @@ export const species: Record<string, Species> = {
     "audioPage": "https://commons.wikimedia.org/wiki/File:Cossypha_caffra_caffra,_driegrepige_keelklank,_Pta,_2022-04-07_18h27,_a.mp3",
     "audioCredit": "JMK",
     "audioLicense": "CC BY-SA 4.0",
+    "callUrl": "https://upload.wikimedia.org/wikipedia/commons/3/37/Cossypha_caffra_-_Cape_Robin-Chat_XC367241.mp3",
+    "callPage": "https://commons.wikimedia.org/wiki/File:Cossypha_caffra_-_Cape_Robin-Chat_XC367241.mp3",
+    "callCredit": "Anne Ndung'u",
+    "callLicense": "CC BY-SA 4.0",
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Cape_Robin-Chat_%28Cossypha_caffra%292.jpg/960px-Cape_Robin-Chat_%28Cossypha_caffra%292.jpg",
     "imagePage": "https://commons.wikimedia.org/wiki/File:Cape_Robin-Chat_(Cossypha_caffra)2.jpg",
     "imageCredit": "Alan Manson",
@@ -1732,6 +1772,10 @@ export const species: Record<string, Species> = {
     "audioPage": "https://commons.wikimedia.org/wiki/File:Streptopelia_semitorquata,_roep,_Waterberg_Natuurpraal,_c.mp3",
     "audioCredit": "JMK",
     "audioLicense": "CC BY-SA 4.0",
+    "callUrl": "https://upload.wikimedia.org/wikipedia/commons/3/34/Streptopelia_semitorquata%2C_roep%2C_Waterberg_Natuurpraal%2C_b.mp3",
+    "callPage": "https://commons.wikimedia.org/wiki/File:Streptopelia_semitorquata,_roep,_Waterberg_Natuurpraal,_b.mp3",
+    "callCredit": "JMK",
+    "callLicense": "CC BY-SA 4.0",
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/ET_Bahir_Dar_asv2018-02_img10_Blue_Nile_at_the_bridge.jpg/1280px-ET_Bahir_Dar_asv2018-02_img10_Blue_Nile_at_the_bridge.jpg",
     "imagePage": "https://commons.wikimedia.org/wiki/File:ET_Bahir_Dar_asv2018-02_img10_Blue_Nile_at_the_bridge.jpg",
     "imageCredit": "A.Savin",
@@ -1760,6 +1804,10 @@ export const species: Record<string, Species> = {
     "audioPage": "https://commons.wikimedia.org/wiki/File:Dark-capped_Bulbul_(Pycnonotus_tricolor_layardi)_(022A-WA03044X0003-0013M0).oga",
     "audioCredit": "Wikimedia Commons contributor",
     "audioLicense": "CC BY 4.0",
+    "callUrl": "https://upload.wikimedia.org/wikipedia/commons/3/31/Pycnonotus_tricolor_layardi%2C_1s_roep%2C_2022-10-20_16h50%2C_Pretoria%2C_a.mp3",
+    "callPage": "https://commons.wikimedia.org/wiki/File:Pycnonotus_tricolor_layardi,_1s_roep,_2022-10-20_16h50,_Pretoria,_a.mp3",
+    "callCredit": "JMK",
+    "callLicense": "CC BY-SA 4.0",
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/070_Dark-capped_bulbul_at_Bwindi_Impenetrable_Forest_National_Park_Photo_by_Giles_Laurent.jpg/1280px-070_Dark-capped_bulbul_at_Bwindi_Impenetrable_Forest_National_Park_Photo_by_Giles_Laurent.jpg",
     "imagePage": "https://commons.wikimedia.org/wiki/File:070_Dark-capped_bulbul_at_Bwindi_Impenetrable_Forest_National_Park_Photo_by_Giles_Laurent.jpg",
     "imageCredit": "Giles Laurent",
@@ -1802,6 +1850,10 @@ export const species: Record<string, Species> = {
     "audioPage": "https://commons.wikimedia.org/wiki/File:Streptopelia_capicola_abunda,_roep,_17_s,_Bronberg,_a.mp3",
     "audioCredit": "JMK",
     "audioLicense": "CC BY-SA 4.0",
+    "callUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Streptopelia_capicola_abunda%2C_roep%2C_17_s%2C_Bronberg%2C_a.mp3",
+    "callPage": "https://commons.wikimedia.org/wiki/File:Streptopelia_capicola_abunda,_roep,_17_s,_Bronberg,_a.mp3",
+    "callCredit": "JMK",
+    "callLicense": "CC BY-SA 4.0",
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/2012_Ring-necked_Dove.jpg/960px-2012_Ring-necked_Dove.jpg",
     "imagePage": "https://commons.wikimedia.org/wiki/File:2012_Ring-necked_Dove.jpg",
     "imageCredit": "Yathin S Krishnappa",
@@ -1858,6 +1910,10 @@ export const species: Record<string, Species> = {
     "audioPage": "https://commons.wikimedia.org/wiki/File:Corvus_albus,_roepe,_Hartbeesfontein,_2022-05-28_16h19,_a.mp3",
     "audioCredit": "JMK",
     "audioLicense": "CC BY-SA 4.0",
+    "callUrl": "https://upload.wikimedia.org/wikipedia/commons/6/64/Corvus_albus%2C_roepe%2C_Hartbeesfontein%2C_2022-05-28_16h19%2C_a.mp3",
+    "callPage": "https://commons.wikimedia.org/wiki/File:Corvus_albus,_roepe,_Hartbeesfontein,_2022-05-28_16h19,_a.mp3",
+    "callCredit": "JMK",
+    "callLicense": "CC BY-SA 4.0",
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/2010-09-25_15-27-12_Namibia_Hardap_Hammerstein.jpg/1280px-2010-09-25_15-27-12_Namibia_Hardap_Hammerstein.jpg",
     "imagePage": "https://commons.wikimedia.org/wiki/File:2010-09-25_15-27-12_Namibia_Hardap_Hammerstein.jpg",
     "imageCredit": "Hansueli Krapf",
@@ -1992,6 +2048,10 @@ export const species: Record<string, Species> = {
     "audioPage": "https://commons.wikimedia.org/wiki/File:Asian_Koel_warbles.ogg",
     "audioCredit": "Jappalang",
     "audioLicense": "CC BY-SA 3.0",
+    "callUrl": "https://upload.wikimedia.org/wikipedia/commons/1/18/Eudynamys_scolopaceus_-_Asian_Koel_XC476378.mp3",
+    "callPage": "https://commons.wikimedia.org/wiki/File:Eudynamys_scolopaceus_-_Asian_Koel_XC476378.mp3",
+    "callCredit": "Manoj Karingamadathil",
+    "callLicense": "CC BY-SA 4.0",
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Asian_Koel_%28Eudynamys_scolopaceus%29_-_Flickr_-_Lip_Kee_%281%29.jpg/960px-Asian_Koel_%28Eudynamys_scolopaceus%29_-_Flickr_-_Lip_Kee_%281%29.jpg",
     "imagePage": "https://commons.wikimedia.org/wiki/File:Asian_Koel_(Eudynamys_scolopaceus)_-_Flickr_-_Lip_Kee_(1).jpg",
     "imageCredit": "Lip Kee from Singapore, Republic of Singapore",
@@ -2006,6 +2066,10 @@ export const species: Record<string, Species> = {
     "audioPage": "https://commons.wikimedia.org/wiki/File:XC126472-OriginalOrientalmagpierobinMarch222013.Cropped.ogg",
     "audioCredit": "Sudipto Roy",
     "audioLicense": "CC BY-SA 3.0",
+    "callUrl": "https://upload.wikimedia.org/wikipedia/commons/8/84/Oriental_Magpie-Robin_%28Copsychus_saularis%29_from_Ezhimala_20190816_095925.wav",
+    "callPage": "https://commons.wikimedia.org/wiki/File:Oriental_Magpie-Robin_(Copsychus_saularis)_from_Ezhimala_20190816_095925.wav",
+    "callCredit": "Manoj Karingamadathil",
+    "callLicense": "CC BY-SA 4.0",
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Oriental_Magpie_Robin_%28Copsychus_saularis%29-_Male_at_Kolkata_I_IMG_3003.jpg/960px-Oriental_Magpie_Robin_%28Copsychus_saularis%29-_Male_at_Kolkata_I_IMG_3003.jpg",
     "imagePage": "https://commons.wikimedia.org/wiki/File:Oriental_Magpie_Robin_(Copsychus_saularis)-_Male_at_Kolkata_I_IMG_3003.jpg",
     "imageCredit": "J.M.Garg",
@@ -2084,6 +2148,10 @@ export const species: Record<string, Species> = {
     "audioPage": "https://commons.wikimedia.org/wiki/File:%EA%BE%80%EA%BC%AC%EB%A6%AC.ogg",
     "audioCredit": "Unknown author Unknown author",
     "audioLicense": "KOGL Type 1",
+    "callUrl": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Indian_Golden_Oriole_01.wav",
+    "callPage": "https://commons.wikimedia.org/wiki/File:Indian_Golden_Oriole_01.wav",
+    "callCredit": "Ganesh Mohan T",
+    "callLicense": "CC BY-SA 4.0",
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Black-naped_Oriole_%28Oriolus_chinensis_chinensis%29%2C_Calapan%2C_Oriental_Mindoro%2C_Philippines_4.jpg/1280px-Black-naped_Oriole_%28Oriolus_chinensis_chinensis%29%2C_Calapan%2C_Oriental_Mindoro%2C_Philippines_4.jpg",
     "imagePage": "https://commons.wikimedia.org/wiki/File:Black-naped_Oriole_(Oriolus_chinensis_chinensis),_Calapan,_Oriental_Mindoro,_Philippines_4.jpg",
     "imageCredit": "pcjce_07",
@@ -2148,6 +2216,10 @@ export const species: Record<string, Species> = {
     "audioPage": "https://commons.wikimedia.org/wiki/File:Corvus_cornix_-_Hooded_Crow_XC347296.mp3",
     "audioCredit": "Kaveh Jamali",
     "audioLicense": "CC BY-SA 4.0",
+    "callUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Corvus_cornix_-_Hooded_Crow_XC405788.mp3",
+    "callPage": "https://commons.wikimedia.org/wiki/File:Corvus_cornix_-_Hooded_Crow_XC405788.mp3",
+    "callCredit": "Dimit\u01cer Boevski",
+    "callLicense": "CC BY-SA 4.0",
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/2017.07.04.-17-Scharmuetzelsee-Bad_Saarow--Nebelkraehe.jpg/1280px-2017.07.04.-17-Scharmuetzelsee-Bad_Saarow--Nebelkraehe.jpg",
     "imagePage": "https://commons.wikimedia.org/wiki/File:2017.07.04.-17-Scharmuetzelsee-Bad_Saarow--Nebelkraehe.jpg",
     "imageCredit": "Andreas Eichler",
@@ -2250,6 +2322,10 @@ export const species: Record<string, Species> = {
     "audioPage": "https://commons.wikimedia.org/wiki/File:New_Zealand_Bellbirds_(Anthornis_melanura)_singing_on_Tiritiri_Matangi_Island.ogg",
     "audioCredit": "Avenue",
     "audioLicense": "CC BY-SA 3.0",
+    "callUrl": "https://upload.wikimedia.org/wikipedia/commons/c/cc/Bellbird-04.wav",
+    "callPage": "https://commons.wikimedia.org/wiki/File:Bellbird-04.wav",
+    "callCredit": "Unknown author Unknown author",
+    "callLicense": "CC BY 4.0",
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Male_Bellbird_Karori.JPG/1280px-Male_Bellbird_Karori.JPG",
     "imagePage": "https://commons.wikimedia.org/wiki/File:Male_Bellbird_Karori.JPG",
     "imageCredit": "Sabine's Sunbird",
@@ -2508,6 +2584,10 @@ export const species: Record<string, Species> = {
     "audioPage": "https://commons.wikimedia.org/wiki/File:Picoides_pubescens_-_Downy_Woodpecker_-_XC115431.ogg",
     "audioCredit": "Jonathon Jongsma",
     "audioLicense": "CC BY-SA 3.0",
+    "callUrl": "https://upload.wikimedia.org/wikipedia/commons/f/ff/Picoides_pubescens_-_Downy_Woodpecker_XC320358.mp3",
+    "callPage": "https://commons.wikimedia.org/wiki/File:Picoides_pubescens_-_Downy_Woodpecker_XC320358.mp3",
+    "callCredit": "Jonathon Jongsma",
+    "callLicense": "CC BY-SA 4.0",
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/20231204_downy_woodpecker_south_meadows_PD101239top.jpg/1280px-20231204_downy_woodpecker_south_meadows_PD101239top.jpg",
     "imagePage": "https://commons.wikimedia.org/wiki/File:20231204_downy_woodpecker_south_meadows_PD101239top.jpg",
     "imageCredit": "Paul Danese",
@@ -2600,6 +2680,10 @@ export const species: Record<string, Species> = {
     "audioPage": "https://commons.wikimedia.org/wiki/File:Piranga_rubra_-_Summer_Tanager_XC242981.mp3",
     "audioCredit": "Niels Krabbe",
     "audioLicense": "CC BY-SA 4.0",
+    "callUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Piranga_rubra_-_Summer_Tanager_XC242975.mp3",
+    "callPage": "https://commons.wikimedia.org/wiki/File:Piranga_rubra_-_Summer_Tanager_XC242975.mp3",
+    "callCredit": "Niels Krabbe",
+    "callLicense": "CC BY-SA 4.0",
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/1_summer_tanager_bougainvillea_4.12.25_DSC_7205-topaz-rawdenoise.jpg/1280px-1_summer_tanager_bougainvillea_4.12.25_DSC_7205-topaz-rawdenoise.jpg",
     "imagePage": "https://commons.wikimedia.org/wiki/File:1_summer_tanager_bougainvillea_4.12.25_DSC_7205-topaz-rawdenoise.jpg",
     "imageCredit": "lwolfartist",
@@ -2672,7 +2756,93 @@ export const species: Record<string, Species> = {
     "imagePage": "https://commons.wikimedia.org/wiki/File:20240723_eastern_wood_pewee_keeney_cove_PD207411_01.jpg",
     "imageCredit": "Paul Danese",
     "imageLicense": "CC BY-SA 4.0"
-  }
+  },
+  "silvereye": {
+    "id": "silvereye",
+    "common": "Silvereye",
+    "scientific": "Zosterops lateralis",
+    "note": "A thin, high song and a soft contact call from shrubs and gardens.",
+    "audioUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Silvereye_or_wax-eye_or_tauhou_song.mp3",
+    "audioPage": "https://commons.wikimedia.org/wiki/File:Silvereye_or_wax-eye_or_tauhou_song.mp3",
+    "audioCredit": "Department of Conservation",
+    "audioLicense": "CC BY 4.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/DSC_7969_%289409145366%29.jpg/1280px-DSC_7969_%289409145366%29.jpg",
+    "imagePage": "https://commons.wikimedia.org/wiki/File:DSC_7969_(9409145366).jpg",
+    "imageCredit": "Brian Ralphs from Berkhamsted, Hertfordshire, UK",
+    "imageLicense": "CC BY 2.0"
+  },
+  "white-wagtail": {
+    "id": "white-wagtail",
+    "common": "White Wagtail",
+    "scientific": "Motacilla alba",
+    "note": "A sharp tschizzick call, often given in flight.",
+    "audioUrl": "https://upload.wikimedia.org/wikipedia/commons/a/af/Motacilla_alba_-_White_Wagtail_XC466458.mp3",
+    "audioPage": "https://commons.wikimedia.org/wiki/File:Motacilla_alba_-_White_Wagtail_XC466458.mp3",
+    "audioCredit": "Pascal Christe",
+    "audioLicense": "CC BY-SA 4.0",
+    "callUrl": "https://upload.wikimedia.org/wikipedia/commons/4/42/Motacilla_alba_-_White_Wagtail_XC501786.mp3",
+    "callPage": "https://commons.wikimedia.org/wiki/File:Motacilla_alba_-_White_Wagtail_XC501786.mp3",
+    "callCredit": "Hannu Varkki",
+    "callLicense": "CC BY-SA 4.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Bachstelze_%28motacilla_alba%29_-_Spiekeroog%2C_Nationalpark_nieders%C3%A4chsisches_Wattenmeer.jpg/1280px-Bachstelze_%28motacilla_alba%29_-_Spiekeroog%2C_Nationalpark_nieders%C3%A4chsisches_Wattenmeer.jpg",
+    "imagePage": "https://commons.wikimedia.org/wiki/File:Bachstelze_(motacilla_alba)_-_Spiekeroog,_Nationalpark_nieders\u00e4chsisches_Wattenmeer.jpg",
+    "imageCredit": "Stephan Sprinz",
+    "imageLicense": "CC BY-SA 4.0"
+  },
+  "eurasian-magpie": {
+    "id": "eurasian-magpie",
+    "common": "Eurasian Magpie",
+    "scientific": "Pica pica",
+    "note": "A harsh, rattling chak-chak-chak, often from a tree or a roof.",
+    "audioUrl": "https://upload.wikimedia.org/wikipedia/commons/8/82/INaturalist_observation-258043724_sound-1283256.wav",
+    "audioPage": "https://commons.wikimedia.org/wiki/File:INaturalist_observation-258043724_sound-1283256.wav",
+    "audioCredit": "User:Suntooooth",
+    "audioLicense": "CC BY-SA 4.0",
+    "callUrl": "https://upload.wikimedia.org/wikipedia/commons/9/97/Pica_pica_-_Eurasian_Magpie_XC432921.mp3",
+    "callPage": "https://commons.wikimedia.org/wiki/File:Pica_pica_-_Eurasian_Magpie_XC432921.mp3",
+    "callCredit": "Joost van Bruggen",
+    "callLicense": "CC BY-SA 4.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Beim_Nistmaterial_sammeln_eine_Elster.JPG/1280px-Beim_Nistmaterial_sammeln_eine_Elster.JPG",
+    "imagePage": "https://commons.wikimedia.org/wiki/File:Beim_Nistmaterial_sammeln_eine_Elster.JPG",
+    "imageCredit": "4028mdk09",
+    "imageLicense": "CC BY-SA 3.0"
+  },
+  "great-spotted-woodpecker": {
+    "id": "great-spotted-woodpecker",
+    "common": "Great Spotted Woodpecker",
+    "scientific": "Dendrocopos major",
+    "note": "A sharp kick call, and a short drum on a trunk in spring.",
+    "audioUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Dendrocopos_major_-_Great_Spotted_Woodpecker_XC560950.mp3",
+    "audioPage": "https://commons.wikimedia.org/wiki/File:Dendrocopos_major_-_Great_Spotted_Woodpecker_XC560950.mp3",
+    "audioCredit": "Olivier Grimm",
+    "audioLicense": "CC BY-SA 4.0",
+    "callUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Dendrocopos_major_-_Great_Spotted_Woodpecker_XC309807.mp3",
+    "callPage": "https://commons.wikimedia.org/wiki/File:Dendrocopos_major_-_Great_Spotted_Woodpecker_XC309807.mp3",
+    "callCredit": "Alexander K\u00fcrthy",
+    "callLicense": "CC BY-SA 4.0",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Dendrocopos_major_%2841178013021%29.jpg",
+    "imagePage": "https://commons.wikimedia.org/wiki/File:Dendrocopos_major_(41178013021).jpg",
+    "imageCredit": "Leo Luijten from Netherlands",
+    "imageLicense": "CC BY 2.0"
+  },
+  "wood-thrush": {
+    "id": "wood-thrush",
+    "common": "Wood Thrush",
+    "scientific": "Hylocichla mustelina",
+    "note": "A flute-like song with a buzzy ending, from a shaded wood.",
+    "audioUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Hylocichla_mustelina_-_Wood_Thrush_XC364559.mp3",
+    "audioPage": "https://commons.wikimedia.org/wiki/File:Hylocichla_mustelina_-_Wood_Thrush_XC364559.mp3",
+    "audioCredit": "Philip Vanbergen",
+    "audioLicense": "CC BY-SA 4.0",
+    "callUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3c/Hylocichla_mustelina_-_Wood_Thrush_XC178045.mp3",
+    "callPage": "https://commons.wikimedia.org/wiki/File:Hylocichla_mustelina_-_Wood_Thrush_XC178045.mp3",
+    "callCredit": "Jonathon Jongsma",
+    "callLicense": "CC BY-SA 4.0",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/3/30/Hylocichla_mustelina_%28cropped%29.jpg",
+    "imagePage": "https://commons.wikimedia.org/wiki/File:Hylocichla_mustelina_(cropped).jpg",
+    "imageCredit": "Hylocichla mustelina.jpg : Steve Maslowski, US Fish and Wildlife Service derivative work: Papa November ( talk )",
+    "imageLicense": "Public domain"
+  },
 }
 
 export const regions: Region[] = [
@@ -2699,7 +2869,9 @@ export const regions: Region[] = [
       "red-crested-cardinal",
       "house-finch",
       "spotted-dove",
-      "house-sparrow"
+      "house-sparrow",
+      "eurasian-collared-dove",
+      "northern-mockingbird",
     ]
   },
   {
@@ -2725,7 +2897,9 @@ export const regions: Region[] = [
       "wilsons-warbler",
       "ruby-crowned-kinglet",
       "alder-flycatcher",
-      "black-capped-chickadee"
+      "black-capped-chickadee",
+      "song-sparrow",
+      "black-billed-magpie",
     ]
   },
   {
@@ -2752,7 +2926,10 @@ export const regions: Region[] = [
       "carolina-wren",
       "eastern-towhee",
       "brown-thrasher",
-      "great-crested-flycatcher"
+      "great-crested-flycatcher",
+      "house-sparrow",
+      "eurasian-collared-dove",
+      "american-crow",
     ]
   },
   {
@@ -2780,7 +2957,9 @@ export const regions: Region[] = [
       "common-chaffinch",
       "yellowhammer",
       "dunnock",
-      "european-starling"
+      "european-starling",
+      "eurasian-collared-dove",
+      "silvereye",
     ]
   },
   {
@@ -2805,7 +2984,10 @@ export const regions: Region[] = [
       "meadow-bunting",
       "warbling-white-eye",
       "large-billed-crow",
-      "varied-tit"
+      "varied-tit",
+      "eurasian-tree-sparrow",
+      "house-sparrow",
+      "barn-swallow",
     ]
   },
   {
@@ -2834,7 +3016,10 @@ export const regions: Region[] = [
       "dunnock",
       "common-chiffchaff",
       "eurasian-blackcap",
-      "wood-pigeon"
+      "wood-pigeon",
+      "white-wagtail",
+      "eurasian-magpie",
+      "great-spotted-woodpecker",
     ]
   },
   {
@@ -2890,7 +3075,14 @@ export const regions: Region[] = [
       "pied-flycatcher",
       "redwing",
       "fieldfare",
-      "eurasian-siskin"
+      "eurasian-siskin",
+      "house-sparrow",
+      "hooded-crow",
+      "eurasian-collared-dove",
+      "white-wagtail",
+      "eurasian-magpie",
+      "eurasian-blue-tit",
+      "great-spotted-woodpecker",
     ]
   },
   {
@@ -2952,7 +3144,8 @@ export const regions: Region[] = [
       "common-myna",
       "common-blackbird",
       "european-starling",
-      "house-sparrow"
+      "house-sparrow",
+      "silvereye",
     ]
   },
   {
@@ -2979,7 +3172,8 @@ export const regions: Region[] = [
       "bewick-wren",
       "house-sparrow",
       "white-crowned-sparrow",
-      "european-starling"
+      "european-starling",
+      "american-robin",
     ]
   },
   {
@@ -3007,7 +3201,11 @@ export const regions: Region[] = [
       "cettis-warbler",
       "eurasian-collared-dove",
       "spotless-starling",
-      "great-tit"
+      "great-tit",
+      "hooded-crow",
+      "white-wagtail",
+      "eurasian-magpie",
+      "eurasian-blue-tit",
     ]
   },
   {
@@ -3034,7 +3232,10 @@ export const regions: Region[] = [
       "western-meadowlark",
       "black-billed-magpie",
       "red-breasted-nuthatch",
-      "house-finch"
+      "house-finch",
+      "house-sparrow",
+      "black-capped-chickadee",
+      "american-crow",
     ]
   },
   {
@@ -3059,7 +3260,17 @@ export const regions: Region[] = [
       "carolina-wren",
       "tufted-titmouse",
       "house-finch",
-      "american-robin"
+      "american-robin",
+      "blue-jay",
+      "red-bellied-woodpecker",
+      "house-sparrow",
+      "american-crow",
+      "common-grackle",
+      "killdeer",
+      "barn-swallow",
+      "eurasian-collared-dove",
+      "red-winged-blackbird",
+      "white-breasted-nuthatch",
     ]
   },
   {
@@ -3088,7 +3299,9 @@ export const regions: Region[] = [
       "american-goldfinch",
       "red-winged-blackbird",
       "mourning-dove",
-      "carolina-wren"
+      "carolina-wren",
+      "white-breasted-nuthatch",
+      "wood-thrush",
     ]
   },
   {
@@ -3115,7 +3328,9 @@ export const regions: Region[] = [
       "dark-capped-bulbul",
       "african-hoopoe",
       "southern-masked-weaver",
-      "common-myna"
+      "common-myna",
+      "house-sparrow",
+      "pied-crow",
     ]
   },
   {
@@ -3185,7 +3400,9 @@ export const regions: Region[] = [
       "pine-warbler",
       "indigo-bunting",
       "summer-tanager",
-      "barred-owl"
+      "barred-owl",
+      "white-breasted-nuthatch",
+      "wood-thrush",
     ]
   },
   {
@@ -3210,7 +3427,12 @@ export const regions: Region[] = [
       "speckled-mousebird",
       "ring-necked-dove",
       "northern-grey-headed-sparrow",
-      "african-paradise-flycatcher"
+      "african-paradise-flycatcher",
+      "common-myna",
+      "house-sparrow",
+      "pied-crow",
+      "laughing-dove",
+      "african-hoopoe",
     ]
   },
   {
@@ -3239,7 +3461,8 @@ export const regions: Region[] = [
       "blue-gray-tanager",
       "vermilion-flycatcher",
       "bananaquit",
-      "house-wren"
+      "house-wren",
+      "house-sparrow",
     ]
   },
   {
@@ -3265,7 +3488,10 @@ export const regions: Region[] = [
       "purple-sunbird",
       "rose-ringed-parakeet",
       "spotted-dove",
-      "black-drongo"
+      "black-drongo",
+      "house-sparrow",
+      "laughing-dove",
+      "eurasian-collared-dove",
     ]
   },
   {
@@ -3290,7 +3516,11 @@ export const regions: Region[] = [
       "zebra-dove",
       "oriental-magpie-robin",
       "common-myna",
-      "house-sparrow"
+      "house-sparrow",
+      "red-vented-bulbul",
+      "rose-ringed-parakeet",
+      "black-drongo",
+      "eurasian-tree-sparrow",
     ]
   },
   {
@@ -3319,7 +3549,11 @@ export const regions: Region[] = [
       "song-thrush",
       "eurasian-wren",
       "wood-pigeon",
-      "eurasian-nuthatch"
+      "eurasian-nuthatch",
+      "hooded-crow",
+      "white-wagtail",
+      "eurasian-magpie",
+      "great-spotted-woodpecker",
     ]
   },
   {
@@ -3352,7 +3586,11 @@ export const regions: Region[] = [
       "killdeer",
       "eastern-kingbird",
       "american-crow",
-      "barn-swallow"
+      "barn-swallow",
+      "house-finch",
+      "european-starling",
+      "american-goldfinch",
+      "white-breasted-nuthatch",
     ]
   },
   {
@@ -3381,7 +3619,9 @@ export const regions: Region[] = [
       "house-wren",
       "american-crow",
       "common-grackle",
-      "eastern-bluebird"
+      "eastern-bluebird",
+      "white-breasted-nuthatch",
+      "wood-thrush",
     ]
   },
   {
@@ -3407,7 +3647,8 @@ export const regions: Region[] = [
       "eared-dove",
       "chalk-browed-mockingbird",
       "house-wren",
-      "chimango-caracara"
+      "chimango-caracara",
+      "house-sparrow",
     ]
   },
   {
@@ -3436,7 +3677,11 @@ export const regions: Region[] = [
       "song-thrush",
       "eurasian-wren",
       "eurasian-blue-tit",
-      "european-goldfinch"
+      "european-goldfinch",
+      "hooded-crow",
+      "white-wagtail",
+      "eurasian-magpie",
+      "great-spotted-woodpecker",
     ]
   },
   {
@@ -3486,7 +3731,10 @@ export const regions: Region[] = [
       "azure-winged-magpie",
       "large-billed-crow",
       "oriental-turtle-dove",
-      "barn-swallow"
+      "barn-swallow",
+      "house-sparrow",
+      "warbling-white-eye",
+      "brown-eared-bulbul",
     ]
   },
   {
@@ -3512,7 +3760,8 @@ export const regions: Region[] = [
       "european-goldfinch",
       "common-blackbird",
       "european-robin",
-      "great-tit"
+      "great-tit",
+      "white-wagtail",
     ]
   },
   {
@@ -3540,7 +3789,8 @@ export const regions: Region[] = [
       "mourning-dove",
       "house-sparrow",
       "lesser-goldfinch",
-      "northern-cardinal"
+      "northern-cardinal",
+      "eurasian-collared-dove",
     ]
   },
   {
@@ -3566,7 +3816,9 @@ export const regions: Region[] = [
       "yellow-bellied-elaenia",
       "house-wren",
       "northern-mockingbird",
-      "mourning-dove"
+      "mourning-dove",
+      "house-sparrow",
+      "eurasian-collared-dove",
     ]
   },
   {
@@ -3592,7 +3844,10 @@ export const regions: Region[] = [
       "bananaquit",
       "saffron-finch",
       "social-flycatcher",
-      "blue-gray-tanager"
+      "blue-gray-tanager",
+      "house-sparrow",
+      "rufous-collared-sparrow",
+      "eared-dove",
     ]
   },
   {
@@ -3620,7 +3875,9 @@ export const regions: Region[] = [
       "yellow-rumped-warbler",
       "wilsons-warbler",
       "alder-flycatcher",
-      "fox-sparrow"
+      "fox-sparrow",
+      "song-sparrow",
+      "american-robin",
     ]
   },
   {
@@ -3647,7 +3904,9 @@ export const regions: Region[] = [
       "common-blackbird",
       "sardinian-warbler",
       "european-robin",
-      "great-tit"
+      "great-tit",
+      "hooded-crow",
+      "white-wagtail",
     ]
   }
 ]

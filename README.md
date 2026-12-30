@@ -8,15 +8,18 @@
 
 ## Features
 
-- **168 species across 35 regions** spanning North America, South America, Europe, Africa, Asia, Oceania, and the Pacific.
-- **Song & call playback** with an interactive waveform, `0.75×` / `1×` / `1.25×` speed control, autoplay, repeat, and separate call recordings for 80 species.
+- **173 species across 35 regions** spanning North America, South America, Europe, Africa, Asia, Oceania, and the Pacific. Regional decks include more of the birds people actually hear in that place.
+- **Song & call playback** with an interactive waveform, `0.75×` / `1×` / `1.25×` speed control, autoplay, repeat, and separate call recordings for 105 species.
 - **Three-stage flashcards:** listen to the audio first, reveal the bird photo (fitted cleanly inside the card frame across mobile and desktop screens), then reveal the common name, optional scientific name, and listening note. After the name, mark **Knew it** or **Hear it again**.
 - **Done screen:** see which birds you knew, replay any bird, hear the ones to review, shuffle, or pick another region.
+- **Saved progress:** marks are kept for each region. On return, review the birds marked to hear again.
+- **Weak signal:** the current deck’s songs, calls, and photos are cached, and a failed recording can be retried. The next song is preloaded.
+- **Install prompts:** iPhone and Android each get Home Screen instructions.
 - **Song and call:** Song and Call are separate controls. If a bird has no separate call, Call stays unavailable and the card says so.
 - **Mid-deck shuffle:** shuffle the active region's deck at any time without repeating the current bird on the next card.
 - **Location-aware region matching:** detects your region via browser geolocation (with IP fallback) or lets you pick any region manually.
 - **Keyboard shortcuts:** `Space` play/pause, `Enter` advance reveal (`Sound` → `Picture` → `Name`), `←` / `→` previous/next card.
-- **Dark & light themes** and **Add to Home Screen (PWA)** support (`/?install=1&platform=ios`).
+- **Dark & light themes** and **Add to Home Screen (PWA)** support (`/?install=1&platform=ios`), with an in-app prompt for iPhone and Android.
 
 ## Getting Started
 
@@ -52,7 +55,7 @@ The dev server starts at `http://localhost:8080/`. No environment variables or e
 │   │   ├── field-ear.tsx       # Main flashcard experience, region picker, and settings sheet
 │   │   └── waveform.tsx        # Canvas audio waveform visualizer
 │   ├── data/
-│   │   ├── catalog.ts          # 168 species entries and 35 regional decks
+│   │   ├── catalog.ts          # 173 species entries and 35 regional decks
 │   │   └── types.ts            # Species and Region type definitions
 │   ├── lib/
 │   │   └── deck.ts             # Region matching, shuffling, and clock formatting helpers
