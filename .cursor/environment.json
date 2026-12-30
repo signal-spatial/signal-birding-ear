@@ -1,0 +1,16 @@
+{
+  "name": "OPI",
+  "build": {
+    "dockerfile": "../.devcontainer/Dockerfile",
+    "context": ".."
+  },
+  "user": "node",
+  "install": "[ ! -d '/agent/repos/signal-opi' ] || cd '/agent/repos/signal-opi' || exit $?\nbash scripts/setup.sh",
+  "start": "[ ! -d '/agent/repos/signal-opi' ] || cd '/agent/repos/signal-opi' || exit $?\nif curl -sf -o /dev/null --max-time 2 http://127.0.0.1:8080/; then exit 0; fi\nexec npm run dev",
+  "ports": [
+    {
+      "name": "dev server",
+      "port": 8080
+    }
+  ]
+}

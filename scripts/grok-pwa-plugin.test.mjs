@@ -6,9 +6,9 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 import {
   appNameFromHost,
-  createHeadInjector,
+  createHeadInjector as createHeadInjectorFromCwd,
   grokXCreatorHeadTags,
-  injectGrokPwaHead,
+  injectGrokPwaHead as injectGrokPwaHeadFromCwd,
   isDocumentPath,
   isInstallQuery,
   publicAppHost,
@@ -21,6 +21,16 @@ import {
 import { renderInstallPage } from "./grok-pwa-plugin.mjs";
 
 const TEMPLATE_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+// Keep head-injection tests off this repo's site.json and public/og.jpg.
+const ISOLATED_CWD = mkdtempSync(join(tmpdir(), "grok-pwa-isolated-"));
+
+function injectGrokPwaHead(html, ctx = {}) {
+  return injectGrokPwaHeadFromCwd(html, { cwd: ISOLATED_CWD, ...ctx });
+}
+
+function createHeadInjector(ctx = {}) {
+  return createHeadInjectorFromCwd({ cwd: ISOLATED_CWD, ...ctx });
+}
 
 test("injects before </head>", () => {
   const out = injectGrokPwaHead("<html><head><title>x</title></head><body></body></html>");
