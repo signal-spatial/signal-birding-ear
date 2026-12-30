@@ -10,6 +10,11 @@
   "private": true,
   "sideEffects": false,
   "type": "module",
+  "packageManager": "npm@11.21.3",
+  "engines": {
+    "node": ">=26.15.1 <27",
+    "npm": ">=11.21.3"
+  },
   "overrides": {
     "nf3": "0.3.17"
   },

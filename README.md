@@ -23,16 +23,62 @@
 
 ## Getting Started
 
-Requires **Node.js 22+**.
+Requires **Node.js 26.15.1** (current LTS) and **npm 11.21.3**, pinned in [`.nvmrc`](.nvmrc), [`package.json`](package.json) `engines` / `packageManager`, the dev container, and CI.
+
+The same install path is [`scripts/setup.sh`](scripts/setup.sh): it checks the Node pin and runs `npm ci`. A version mismatch or install error fails the script.
 
 ```bash
 git clone https://github.com/signal-spatial/signal-opi.git
 cd signal-opi
-npm install
+nvm install   # or otherwise install Node 26.15.1
+bash scripts/setup.sh
 npm run dev
 ```
 
-The dev server starts at `http://localhost:8080/`. No environment variables or external API keys are required for local development.
+The dev server starts at `http://localhost:8080/`. No environment variables or external API keys are required for local development. Copy [`.env.example`](.env.example) to `.env.local` only when you need to override a setting.
+
+### GitHub Codespaces (including a phone browser)
+
+1. On the phone, open [github.com/signal-spatial/signal-opi](https://github.com/signal-spatial/signal-opi) in the browser and sign in.
+2. Tap **Code**, then **Codespaces**, then **Create codespace on main** (or the branch you want).
+3. Wait for the container to build and for `scripts/setup.sh` to finish. The first start installs Node 26.15.1 and npm packages.
+4. Open the Codespaces terminal and run `npm run dev`.
+5. When port **8080** is forwarded, open it from the Ports view. Forwarded ports stay **private** by default, so only your GitHub session can open the preview.
+
+The editor runs in the mobile browser. Use the terminal for git, tests, and the dev server.
+
+### Cursor cloud agents
+
+Cursor reads [`.cursor/environment.json`](.cursor/environment.json). That config builds the same Dockerfile as the dev container, runs `scripts/setup.sh` on install, and starts `npm run dev` on port 8080. Start a cloud agent on this repository after the environment file is on the default branch, or point the agent at a branch that already contains it.
+
+### Windows PC (WSL2 + Dev Container)
+
+Clone the repo onto the WSL2 Linux filesystem (for example `\\wsl$\Ubuntu\home\<you>\signal-opi`) so file watching and permissions stay reliable.
+
+1. Install [WSL2](https://learn.microsoft.com/windows/wsl/install) with Ubuntu, [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) using the WSL2 backend, and [VS Code](https://code.visualstudio.com/) with the **Dev Containers** extension.
+2. In the Ubuntu terminal:
+
+```bash
+git clone https://github.com/signal-spatial/signal-opi.git
+cd signal-opi
+code .
+```
+
+3. In VS Code, run **Dev Containers: Reopen in Container**. The container installs Node 26.15.1 and runs `scripts/setup.sh`.
+4. In the container terminal, run `npm run dev` and open the forwarded port 8080.
+
+### Secrets
+
+This repository is public. Do not commit `.env`, `.env.local`, tokens, database URLs, or auth secrets.
+
+| Where | What belongs there |
+| --- | --- |
+| Vercel project environment variables | Production and preview `DATABASE_URL`, Better Auth, and any deployer-injected `GROK_*` / `VITE_*` values |
+| GitHub Codespaces secrets | Optional personal overrides for a codespace |
+| GitHub Actions secrets | Only if a future workflow needs credentials; current CI needs none |
+| Cursor cloud agent environment secrets | Optional keys for agents; local preview does not need them |
+
+`.env.example` lists every variable the app and its helper scripts read. Values stay empty on purpose.
 
 ### Useful Scripts
 
@@ -61,6 +107,10 @@ The dev server starts at `http://localhost:8080/`. No environment variables or e
 │   │   └── deck.ts             # Region matching, shuffling, and clock formatting helpers
 │   ├── routes/                 # TanStack Router root and index routes
 │   └── styles.css              # Tailwind CSS theme tokens and 3D card flip styles
+├── .devcontainer/              # Codespaces and local Dev Container
+├── .cursor/environment.json    # Cursor cloud agent environment
+├── .github/workflows/ci.yml    # Lint, typecheck, test, and build
+├── scripts/setup.sh            # Shared npm ci used by containers and CI
 ├── vercel.json                 # Vercel install configuration
 └── vite.config.ts              # Vite, Tailwind, TanStack Start, and Nitro (Vercel) config
 ```

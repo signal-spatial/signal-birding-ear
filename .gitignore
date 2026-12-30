@@ -9,5 +9,6 @@ artifacts
 screenshots
 .env
 .env.*
+!.env.example
 AGENTS.md
 .DS_Store
